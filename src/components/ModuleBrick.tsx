@@ -6,6 +6,8 @@ interface ModuleBrickProps {
   module: Module;
   onEdit: (module: Module) => void;
   onDelete: (module: Module) => void;
+  /** A cancelled session nobody has looked at yet: a missing brick */
+  gap?: boolean;
 }
 
 const dateFormat = new Intl.DateTimeFormat(undefined, {
@@ -14,7 +16,12 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
 });
 
 /** A module drawn as a brick: its width follows its ECTS, its texture its status. */
-export function ModuleBrick({ module, onEdit, onDelete }: ModuleBrickProps) {
+export function ModuleBrick({
+  module,
+  onEdit,
+  onDelete,
+  gap = false,
+}: ModuleBrickProps) {
   const color = brickColor(module.name);
   const exam = needsRegistration(module);
   const registration = exam
@@ -26,6 +33,7 @@ export function ModuleBrick({ module, onEdit, onDelete }: ModuleBrickProps) {
     `${module.ects} ECTS`,
     STATUS_LABELS[module.status],
     registration,
+    gap ? "a session was cancelled, see the site notice" : null,
     module.grade !== undefined ? `grade ${module.grade.toFixed(1)}` : null,
   ]
     .filter(Boolean)
@@ -33,7 +41,7 @@ export function ModuleBrick({ module, onEdit, onDelete }: ModuleBrickProps) {
 
   return (
     <li
-      className={`brick brick--${module.status} brick--${color}`}
+      className={`brick brick--${module.status} brick--${color}${gap ? " brick--gap" : ""}`}
       style={{ ["--span" as string]: Math.max(1, Math.round(module.ects)) }}
     >
       <button
