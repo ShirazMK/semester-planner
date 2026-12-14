@@ -53,7 +53,7 @@ export function Dialog({
     >
       {open && (
         <div className="dialog__body">
-          <header className="dialog__header">
+          <div className="dialog__header">
             <h2 id={titleId}>{title}</h2>
             <button
               type="button"
@@ -63,7 +63,7 @@ export function Dialog({
             >
               ✕
             </button>
-          </header>
+          </div>
           {children}
         </div>
       )}
