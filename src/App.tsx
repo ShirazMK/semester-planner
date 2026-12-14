@@ -7,6 +7,7 @@ import {
   TARGET_KEY,
 } from "./lib/storage";
 import { ProgressPanel } from "./components/ProgressPanel";
+import { ExamTickets } from "./components/ExamTickets";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Dialog } from "./components/Dialog";
 import { Header } from "./components/Header";
@@ -70,6 +71,7 @@ function App() {
             target={target}
             onTargetChange={setTarget}
           />
+          <ExamTickets modules={modules} />
         </div>
 
         <section className="board" aria-labelledby="board-title">

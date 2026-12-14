@@ -105,3 +105,38 @@ export function wallCells(modules: Module[], target: number): WallCell[] {
   while (cells.length < target) cells.push({ status: "empty" });
   return cells;
 }
+
+/** Today as YYYY-MM-DD in the user's time zone. */
+export function todayIso(now = new Date()): string {
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 10);
+}
+
+/** Whole days from one ISO date to another (0 = same day), immune to DST changes. */
+export function daysBetween(from: string, to: string): number {
+  const ms = Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`);
+  return Math.round(ms / 86_400_000);
+}
+
+export interface UpcomingExam {
+  module: Module;
+  daysLeft: number;
+}
+
+/** Exams from today on, soonest first. Past exams and passed modules are left out. */
+export function upcomingExams(
+  modules: Module[],
+  today: string,
+): UpcomingExam[] {
+  return modules
+    .filter((m) => m.examDate !== undefined && m.status !== "passed")
+    .map((module) => ({
+      module,
+      daysLeft: daysBetween(today, module.examDate!),
+    }))
+    .filter((exam) => exam.daysLeft >= 0)
+    .sort(
+      (a, b) =>
+        a.daysLeft - b.daysLeft || a.module.name.localeCompare(b.module.name),
+    );
+}
