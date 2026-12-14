@@ -11,6 +11,9 @@ function Harness({ start = null }: { start?: ExamOfficeId | null }) {
   return <SemesterTimeline office={office} onOfficeChange={setOffice} />;
 }
 
+/** The "Next up" announcement (the calendar button has its own status) */
+const nextUp = () => screen.getByText("Next up").closest('[role="status"]')!;
+
 describe("SemesterTimeline", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -24,10 +27,10 @@ describe("SemesterTimeline", () => {
     expect(
       within(list).queryByText(/No registrations are accepted/),
     ).toBeNull();
-    expect(screen.getByRole("status")).toHaveTextContent(
+    expect(nextUp()).toHaveTextContent(
       "Semester fee for summer 2027 (re-registration) is due in 49 days",
     );
-    expect(screen.getByRole("status")).toHaveTextContent("473,36 €");
+    expect(nextUp()).toHaveTextContent("473,36 €");
   });
 
   it("adds the exam office dates and makes the next one urgent", async () => {
@@ -36,7 +39,7 @@ describe("SemesterTimeline", () => {
       screen.getByRole("combobox", { name: "Exam office" }),
       "informatik",
     );
-    const status = screen.getByRole("status");
+    const status = nextUp();
     expect(status).toHaveTextContent("Exam registration opens tomorrow");
     expect(status).toHaveClass("next-up--urgent");
     expect(
