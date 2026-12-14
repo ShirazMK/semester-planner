@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useLocalStorage } from "./hooks/useLocalStorage";
+import { MODULES_KEY, parseModules } from "./lib/storage";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Dialog } from "./components/Dialog";
 import { Header } from "./components/Header";
@@ -8,10 +10,16 @@ import { toFormValues } from "./lib/formValues";
 import { newId } from "./lib/id";
 import type { Module, ModuleInput } from "./types";
 
+const NO_MODULES: Module[] = [];
+
 type Editing = { mode: "add" } | { mode: "edit"; module: Module } | null;
 
 function App() {
-  const [modules, setModules] = useState<Module[]>([]);
+  const [modules, setModules, storageProblem] = useLocalStorage(
+    MODULES_KEY,
+    NO_MODULES,
+    parseModules,
+  );
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Module | null>(null);
 
@@ -59,6 +67,13 @@ function App() {
             />
           ))}
         </ul>
+        {storageProblem && (
+          <p className="form-alert" role="status">
+            {storageProblem === "blocked"
+              ? "Your browser blocks storage, so changes are lost when you close this tab."
+              : "Your browser storage is full, so the latest changes are not saved."}
+          </p>
+        )}
       </main>
 
       <Dialog
