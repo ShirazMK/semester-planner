@@ -797,6 +797,16 @@ button {
     var(--surface);
 }
 
+:root[data-theme="dark"] .brick--planned {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 8px,
+      color-mix(in srgb, var(--c) 32%, transparent) 8px 10px
+    ),
+    var(--surface);
+}
+
 .brick__main {
   display: flex;
   flex-direction: column;
@@ -1305,6 +1315,15 @@ button {
     transform: translate(-50%, 1rem);
     opacity: 0;
   }
+}
+
+.footer a {
+  color: inherit;
+  font-weight: 600;
+}
+
+main:focus {
+  outline: none;
 }
 
 .footer {

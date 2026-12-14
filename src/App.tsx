@@ -69,12 +69,15 @@ function App() {
 
   return (
     <>
+      <a className="skip-link" href="#main">
+        Skip to your planner
+      </a>
       <Header onAdd={() => setEditing({ mode: "add" })}>
         <ThemeToggle choice={choice} theme={theme} onCycle={cycle} />
         <AccountButton auth={auth} onClick={() => setAccountOpen(true)} />
       </Header>
 
-      <main className="page">
+      <main className="page" id="main" tabIndex={-1}>
         <section className="hero">
           <div>
             <h1>
@@ -147,6 +150,16 @@ function App() {
           </p>
         )}
       </main>
+
+      <footer className="footer">
+        {store.source === "account"
+          ? "Saved in your account."
+          : "Saved in this browser. Nothing leaves your device."}{" "}
+        Made by Chiraz Mejhed ·{" "}
+        <a href="https://github.com/ShirazMK/semester-planner">
+          Source on GitHub
+        </a>
+      </footer>
 
       {store.saveError && (
         <div className="toast" role="alert">

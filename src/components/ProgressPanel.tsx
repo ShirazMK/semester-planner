@@ -80,9 +80,9 @@ export function ProgressPanel({
         </p>
       </div>
 
-      <ol className="wall" role="img" aria-label={summary}>
+      <div className="wall" role="img" aria-label={summary}>
         {cells.map((cell, i) => (
-          <li
+          <span
             key={i}
             className={`wall__cell wall__cell--${cell.status}`}
             style={
@@ -96,7 +96,7 @@ export function ProgressPanel({
             title={cell.name}
           />
         ))}
-      </ol>
+      </div>
 
       <ul className="legend" aria-hidden="true">
         <li>
