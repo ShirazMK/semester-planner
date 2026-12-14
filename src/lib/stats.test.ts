@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Module } from "../types";
-import { groupBySemester, sumEcts } from "./stats";
+import {
+  degreeProgress,
+  groupBySemester,
+  sumEcts,
+  wallCells,
+  weightedAverage,
+} from "./stats";
 
 let next = 0;
 function mod(values: Partial<Module>): Module {
@@ -48,5 +54,91 @@ describe("groupBySemester", () => {
 
   it("returns nothing for no modules", () => {
     expect(groupBySemester([])).toEqual([]);
+  });
+});
+
+describe("degreeProgress", () => {
+  it("adds ECTS by status against the target", () => {
+    const progress = degreeProgress(
+      [
+        mod({ ects: 30, status: "passed" }),
+        mod({ ects: 15, status: "passed" }),
+        mod({ ects: 10, status: "in-progress" }),
+        mod({ ects: 5, status: "planned" }),
+      ],
+      180,
+    );
+    expect(progress).toEqual({
+      target: 180,
+      passed: 45,
+      inProgress: 10,
+      planned: 5,
+      percent: 25,
+    });
+  });
+
+  it("never goes over 100 percent", () => {
+    expect(
+      degreeProgress([mod({ ects: 200, status: "passed" })], 180).percent,
+    ).toBe(100);
+  });
+});
+
+describe("weightedAverage", () => {
+  it("weights grades by ECTS", () => {
+    const average = weightedAverage([
+      mod({ ects: 10, status: "passed", grade: 1.0 }),
+      mod({ ects: 5, status: "passed", grade: 2.5 }),
+    ]);
+    expect(average).toBe(1.5);
+  });
+
+  it("ignores modules without a grade or not passed", () => {
+    const average = weightedAverage([
+      mod({ ects: 5, status: "passed", grade: 2.0 }),
+      mod({ ects: 5, status: "passed" }),
+      mod({ ects: 5, status: "planned", grade: 5.0 }),
+    ]);
+    expect(average).toBe(2);
+  });
+
+  it("returns null when nothing is graded", () => {
+    expect(weightedAverage([mod({ status: "in-progress" })])).toBeNull();
+  });
+});
+
+describe("wallCells", () => {
+  it("has one cell per ECTS of the target, in status order", () => {
+    const cells = wallCells(
+      [mod({ ects: 2, status: "planned" }), mod({ ects: 3, status: "passed" })],
+      8,
+    );
+    expect(cells.map((c) => c.status)).toEqual([
+      "passed",
+      "passed",
+      "passed",
+      "planned",
+      "planned",
+      "empty",
+      "empty",
+      "empty",
+    ]);
+  });
+
+  it("spreads fractions so the total matches", () => {
+    const cells = wallCells(
+      [
+        mod({ ects: 7.5, status: "passed" }),
+        mod({ ects: 2.5, status: "passed" }),
+      ],
+      10,
+    );
+    expect(cells.filter((c) => c.status === "passed")).toHaveLength(10);
+  });
+
+  it("stops at the target", () => {
+    expect(wallCells([mod({ ects: 50, status: "passed" })], 30)).toHaveLength(
+      30,
+    );
   });
 });

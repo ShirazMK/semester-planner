@@ -36,3 +36,72 @@ export function groupBySemester(modules: Module[]): SemesterGroup[] {
       return { semester, modules: sorted, ects: sumEcts(sorted) };
     });
 }
+
+export interface DegreeProgress {
+  target: number;
+  passed: number;
+  inProgress: number;
+  planned: number;
+  /** Share of the target that is passed, 0 to 100 */
+  percent: number;
+}
+
+/** ECTS passed, in progress and planned, against the degree target. */
+export function degreeProgress(
+  modules: Module[],
+  target: number,
+): DegreeProgress {
+  const by = (status: Module["status"]) =>
+    sumEcts(modules.filter((m) => m.status === status));
+  const passed = by("passed");
+  return {
+    target,
+    passed,
+    inProgress: by("in-progress"),
+    planned: by("planned"),
+    percent:
+      target > 0 ? Math.min(100, Math.round((passed / target) * 100)) : 0,
+  };
+}
+
+/**
+ * Grade average weighted by ECTS, over passed modules that have a grade.
+ * Returns null when there is nothing to average. It is only an estimate:
+ * universities may leave modules out or weight them differently.
+ */
+export function weightedAverage(modules: Module[]): number | null {
+  const graded = modules.filter(
+    (m) => m.status === "passed" && m.grade !== undefined,
+  );
+  const ects = graded.reduce((sum, m) => sum + m.ects, 0);
+  if (ects === 0) return null;
+  const total = graded.reduce((sum, m) => sum + m.grade! * m.ects, 0);
+  return Math.round((total / ects) * 100) / 100;
+}
+
+export interface WallCell {
+  status: Module["status"] | "empty";
+  /** The module this cell belongs to, for its colour */
+  name?: string;
+}
+
+/**
+ * One cell per ECTS of the degree target: passed modules first, then in
+ * progress, then planned, then empty cells. Fractions are spread so the
+ * total always matches (7.5 + 2.5 ECTS = 10 cells).
+ */
+export function wallCells(modules: Module[], target: number): WallCell[] {
+  const cells: WallCell[] = [];
+  let running = 0;
+  for (const status of ["passed", "in-progress", "planned"] as const) {
+    for (const module of modules.filter((m) => m.status === status)) {
+      const count = Math.round(running + module.ects) - Math.round(running);
+      running += module.ects;
+      for (let i = 0; i < count && cells.length < target; i++) {
+        cells.push({ status, name: module.name });
+      }
+    }
+  }
+  while (cells.length < target) cells.push({ status: "empty" });
+  return cells;
+}
