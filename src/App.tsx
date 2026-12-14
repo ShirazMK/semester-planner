@@ -5,6 +5,8 @@ import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Dialog } from "./components/Dialog";
 import { ExamTickets } from "./components/ExamTickets";
 import { ImportBanner } from "./components/ImportBanner";
+import { BuildStamp } from "./components/BuildStamp";
+import { degreeProgress } from "./lib/stats";
 import { EmptyState, ErrorState, LoadingState } from "./components/States";
 import { sampleModules } from "./lib/sample";
 import { Header } from "./components/Header";
@@ -88,6 +90,9 @@ function App() {
               where you are.
             </p>
           </div>
+          {store.status === "ready" && modules.length > 0 && (
+            <BuildStamp percent={degreeProgress(modules, target).percent} />
+          )}
         </section>
 
         {store.status === "loading" && <LoadingState />}
