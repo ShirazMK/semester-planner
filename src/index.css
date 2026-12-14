@@ -1369,6 +1369,209 @@ button {
   margin: 1rem 0 0;
 }
 
+/* ---------- Documents (paper slips) ---------- */
+
+.documents {
+  margin: 0 0 2.5rem;
+}
+
+.slips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slip {
+  --c: var(--sky);
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.25rem 1fr;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: var(--shadow-small);
+  overflow: hidden;
+}
+
+.slip--grades {
+  --c: var(--mint);
+}
+
+.slip--deregistration {
+  --c: var(--lilac);
+}
+
+/* The coloured stub with a little document drawn on it */
+.slip__sheet {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.28rem;
+  padding: 1.35rem 0.95rem 0;
+  background: var(--c);
+  border-right: 2px dashed var(--brick-ink);
+}
+
+.slip__sheet::before {
+  content: "";
+  position: absolute;
+  top: 0.85rem;
+  left: 0.8rem;
+  width: 2.5rem;
+  height: 3.1rem;
+  border: 2px solid var(--brick-ink);
+  border-radius: 3px;
+  background:
+    linear-gradient(225deg, var(--c) 0 0.55rem, transparent 0.55rem) top right /
+      0.8rem 0.8rem no-repeat,
+    #fff;
+  box-shadow: 2px 2px 0 var(--brick-ink);
+}
+
+/* The folded corner */
+.slip__sheet::after {
+  content: "";
+  position: absolute;
+  top: 0.85rem;
+  left: calc(0.8rem + 2.5rem - 0.75rem);
+  width: 0.75rem;
+  height: 0.75rem;
+  border-left: 2px solid var(--brick-ink);
+  border-bottom: 2px solid var(--brick-ink);
+  border-radius: 0 0 0 3px;
+  background: color-mix(in srgb, var(--c) 60%, #fff);
+}
+
+.slip__sheet span {
+  position: relative;
+  z-index: 1;
+  width: 1.45rem;
+  height: 3px;
+  margin-left: 0.3rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--brick-ink) 55%, transparent);
+}
+
+.slip__sheet span:first-child {
+  margin-top: 0.85rem;
+}
+
+.slip__sheet span:last-child {
+  width: 0.9rem;
+}
+
+.slip__body {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.85rem 1rem 1rem;
+}
+
+.slip__title {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 1rem;
+}
+
+.slip__german {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.slip__purpose,
+.slip__note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.slip__note {
+  color: var(--ink);
+}
+
+/* Where to click, as little chips */
+.slip__path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.1rem 0 0;
+}
+
+.slip__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.slip__step::after {
+  content: "";
+}
+
+.slip__step > :not(.slip__arrow):not(.visually-hidden),
+.slip__step {
+  white-space: nowrap;
+}
+
+.slip__path .slip__step {
+  padding: 0.1rem 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.slip__path .slip__step:has(.slip__arrow) {
+  padding-left: 0.5rem;
+}
+
+.slip__arrow {
+  margin-right: 0.1rem;
+  color: var(--muted);
+}
+
+.slip__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  margin-top: 0.35rem;
+}
+
+.slip__open,
+.slip__open:visited {
+  color: var(--ink);
+}
+
+.slip__open {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.slip__source {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-underline-offset: 3px;
+}
+
+.slip__source:hover {
+  color: var(--ink);
+}
+
+.documents__note {
+  margin: 1.1rem 0 0;
+}
+
 /* ---------- Semester board ---------- */
 
 .board__header {
