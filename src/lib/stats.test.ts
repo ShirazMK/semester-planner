@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Module } from "../types";
 import {
+  daysBetween,
   degreeProgress,
   groupBySemester,
   sumEcts,
+  todayIso,
+  upcomingExams,
   wallCells,
   weightedAverage,
 } from "./stats";
@@ -140,5 +143,45 @@ describe("wallCells", () => {
     expect(wallCells([mod({ ects: 50, status: "passed" })], 30)).toHaveLength(
       30,
     );
+  });
+});
+
+describe("daysBetween", () => {
+  it("counts whole days, also across a DST change", () => {
+    expect(daysBetween("2027-03-27", "2027-03-29")).toBe(2);
+    expect(daysBetween("2026-12-31", "2027-01-01")).toBe(1);
+    expect(daysBetween("2027-01-05", "2027-01-05")).toBe(0);
+  });
+});
+
+describe("todayIso", () => {
+  it("formats a date as YYYY-MM-DD", () => {
+    expect(todayIso(new Date(2027, 1, 3, 23, 30))).toBe("2027-02-03");
+  });
+});
+
+describe("upcomingExams", () => {
+  const today = "2027-01-10";
+
+  it("sorts by date with the days left and hides past exams", () => {
+    const exams = upcomingExams(
+      [
+        mod({ name: "Later", examDate: "2027-02-01" }),
+        mod({ name: "Past", examDate: "2027-01-09" }),
+        mod({ name: "Today", examDate: "2027-01-10" }),
+        mod({ name: "No date" }),
+      ],
+      today,
+    );
+    expect(exams.map((e) => [e.module.name, e.daysLeft])).toEqual([
+      ["Today", 0],
+      ["Later", 22],
+    ]);
+  });
+
+  it("leaves out modules that are already passed", () => {
+    expect(
+      upcomingExams([mod({ status: "passed", examDate: "2027-02-01" })], today),
+    ).toEqual([]);
   });
 });
