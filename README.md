@@ -2,6 +2,8 @@
 
 Plan your modules, track your ECTS and count down to your exams.
 
+🌐 **Live:** https://shirazmk.github.io/semester-planner
+
 > Work in progress. See the [milestones](https://github.com/ShirazMK/semester-planner/milestones) for the plan.
 
 ## Run it locally
