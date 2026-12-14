@@ -1138,6 +1138,237 @@ button {
   }
 }
 
+/* ---------- Checklist (a clipboard) ---------- */
+
+.checklist {
+  position: relative;
+  margin: 1.75rem 0 2.5rem;
+  padding-top: 1.9rem;
+  --hazard: repeating-linear-gradient(
+    -45deg,
+    var(--sun) 0 7px,
+    var(--brick-ink) 7px 14px
+  );
+}
+
+/* The metal clip on top */
+.checklist__clip {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 7.5rem;
+  height: 1.8rem;
+  transform: translateX(-50%);
+  border: 2px solid var(--ink);
+  border-radius: 8px 8px 12px 12px;
+  background: linear-gradient(180deg, #e3ded4, #a9a397);
+  box-shadow: var(--shadow-small);
+}
+
+.checklist__clip::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 2.2rem;
+  height: 0.55rem;
+  transform: translateX(-50%);
+  border: 2px solid #1b1916;
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.checklist__count {
+  flex-shrink: 0;
+  padding: 0.2rem 0.7rem;
+  border: 2px solid var(--brick-ink);
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--brick-ink);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transform: rotate(2deg);
+}
+
+.checklist__count--clear {
+  background: var(--mint);
+}
+
+/* A calm sentence with a hazard edge, never a pop-up */
+.checklist__warning:empty {
+  display: none;
+}
+
+.checklist__warning {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem 0.7rem 1.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background:
+    var(--hazard) left / 0.6rem 100% no-repeat,
+    color-mix(in srgb, var(--sun) 22%, var(--surface));
+  font-weight: 700;
+}
+
+.todos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Ruled paper: a faint line under every item */
+.todo {
+  position: relative;
+  min-height: 3.6rem;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+
+.todo__label {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.5rem 0.5rem 0.6rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.todo__label:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+/* An ink box; the tick is drawn like a pen stroke */
+.todo__box {
+  appearance: none;
+  flex-shrink: 0;
+  display: grid;
+  place-content: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--shadow-color);
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+
+.todo__box::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.4rem;
+  margin-top: -0.2rem;
+  border: solid var(--brick-ink);
+  border-width: 0 0 3px 3px;
+  transform: rotate(-45deg) scale(0);
+  transition: transform 0.15s;
+}
+
+.todo__box:checked {
+  background: var(--mint);
+  border-color: var(--brick-ink);
+}
+
+.todo__box:checked::before {
+  transform: rotate(-45deg) scale(1);
+}
+
+.todo__box:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.todo__box:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.todo__text {
+  display: grid;
+  min-width: 0;
+}
+
+.todo__title {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.todo__details {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.todo--done .todo__title {
+  color: var(--muted);
+  text-decoration: line-through 2px;
+  text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.todo--waiting .todo__box,
+.todo--unknown .todo__box {
+  border-style: dashed;
+}
+
+.todo--warning .todo__label {
+  background:
+    var(--hazard) left / 0.35rem 100% no-repeat,
+    color-mix(in srgb, var(--sun) 16%, transparent);
+  padding-left: 0.95rem;
+}
+
+.todo--warning .todo__details,
+.todo--missed .todo__details {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.todo--missed .todo__title {
+  color: var(--danger-text);
+}
+
+/* The rubber stamp on a done item */
+.todo__stamp {
+  flex-shrink: 0;
+  margin-right: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border: 2px solid var(--mint);
+  border-radius: 4px;
+  color: var(--mint);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  transform: rotate(-8deg);
+  animation: stamp 0.25s ease-out;
+}
+
+:root:not([data-theme="dark"]) .todo__stamp {
+  border-color: color-mix(in srgb, var(--mint) 55%, var(--ink));
+  color: color-mix(in srgb, var(--mint) 50%, var(--ink));
+}
+
+@keyframes stamp {
+  from {
+    transform: rotate(-8deg) scale(1.8);
+    opacity: 0;
+  }
+}
+
+.checklist__note {
+  margin: 1rem 0 0;
+}
+
 /* ---------- Semester board ---------- */
 
 .board__header {

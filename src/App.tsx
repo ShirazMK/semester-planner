@@ -17,6 +17,8 @@ import { useAuth } from "./hooks/useAuth";
 import { useTheme } from "./hooks/useTheme";
 import { useExamOffice } from "./hooks/useExamOffice";
 import { SemesterTimeline } from "./components/SemesterTimeline";
+import { Checklist } from "./components/Checklist";
+import { useChecklist } from "./hooks/useChecklist";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { useModules } from "./hooks/useModules";
@@ -37,6 +39,7 @@ function App() {
   const auth = useAuth();
   const { choice, theme, cycle } = useTheme();
   const [examOffice, setExamOffice] = useExamOffice();
+  const checklist = useChecklist(auth.status, auth.user);
   const store = useModules(auth.status, auth.user);
   const [target, setTarget] = useLocalStorage(TARGET_KEY, 180, parseTarget);
   const [dismissedImports, setDismissedImports] = useLocalStorage(
@@ -131,7 +134,27 @@ function App() {
               />
               <ExamTickets modules={modules} />
             </div>
+          </>
+        )}
 
+        {store.status === "ready" && (
+          <>
+            <SemesterTimeline
+              office={examOffice}
+              onOfficeChange={setExamOffice}
+            />
+            <Checklist
+              modules={modules}
+              office={examOffice}
+              done={checklist.done}
+              onToggle={checklist.toggle}
+              error={checklist.error}
+            />
+          </>
+        )}
+
+        {store.status === "ready" && modules.length > 0 && (
+          <>
             <section className="board" aria-labelledby="board-title">
               <div className="board__header">
                 <div>
@@ -148,13 +171,6 @@ function App() {
               />
             </section>
           </>
-        )}
-
-        {store.status === "ready" && (
-          <SemesterTimeline
-            office={examOffice}
-            onOfficeChange={setExamOffice}
-          />
         )}
 
         {store.source === "local" && store.storageProblem && (
