@@ -893,6 +893,23 @@ button {
   }
 }
 
+/* Very narrow bricks (2–3 ECTS): the grade stamp would cover the name */
+@container (max-width: 80px) {
+  .brick__grade {
+    display: none;
+  }
+  .brick__name {
+    -webkit-line-clamp: 3;
+    padding-right: 0.6rem;
+    font-size: 0.72rem;
+    overflow-wrap: normal;
+    word-break: break-word;
+  }
+  .brick__main {
+    padding: 0.5rem 0.45rem;
+  }
+}
+
 /* ---------- Dialog & form ---------- */
 
 .dialog {

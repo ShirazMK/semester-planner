@@ -4,7 +4,7 @@ import { MODULES_KEY, parseModules } from "./lib/storage";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Dialog } from "./components/Dialog";
 import { Header } from "./components/Header";
-import { ModuleBrick } from "./components/ModuleBrick";
+import { SemesterBoard } from "./components/SemesterBoard";
 import { ModuleForm } from "./components/ModuleForm";
 import { toFormValues } from "./lib/formValues";
 import { newId } from "./lib/id";
@@ -57,16 +57,19 @@ function App() {
           </div>
         </section>
 
-        <ul className="course">
-          {modules.map((module) => (
-            <ModuleBrick
-              key={module.id}
-              module={module}
-              onEdit={(m) => setEditing({ mode: "edit", module: m })}
-              onDelete={setDeleting}
-            />
-          ))}
-        </ul>
+        <section className="board" aria-labelledby="board-title">
+          <div className="board__header">
+            <div>
+              <h2 id="board-title">Your semesters</h2>
+              <p>Click a brick to edit it. A full semester is about 30 ECTS.</p>
+            </div>
+          </div>
+          <SemesterBoard
+            modules={modules}
+            onEdit={(m) => setEditing({ mode: "edit", module: m })}
+            onDelete={setDeleting}
+          />
+        </section>
         {storageProblem && (
           <p className="form-alert" role="status">
             {storageProblem === "blocked"
