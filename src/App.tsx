@@ -23,6 +23,10 @@ import { NoticeBoard, NoticeStamp } from "./components/NoticeBoard";
 import { TERMS } from "./data/tuBraunschweig";
 import { useToday } from "./hooks/useToday";
 import { gapModules, localNotices, sortNotices } from "./lib/notices";
+import { StudipPanel } from "./components/StudipPanel";
+import { useStudip } from "./hooks/useStudip";
+import { studipNotices } from "./lib/studipNotices";
+import { accountsEnabled } from "./lib/supabase";
 import type { ChecklistItem } from "./lib/checklist";
 import { useChecklist } from "./hooks/useChecklist";
 import { ThemeToggle } from "./components/ThemeToggle";
@@ -47,6 +51,7 @@ function App() {
   const { choice, theme, cycle } = useTheme();
   const [examOffice, setExamOffice] = useExamOffice();
   const checklist = useChecklist(auth.status, auth.user);
+  const studip = useStudip(auth.status, auth.user);
   const store = useModules(auth.status, auth.user);
   const [target, setTarget] = useLocalStorage(TARGET_KEY, 180, parseTarget);
   const [dismissedImports, setDismissedImports] = useLocalStorage(
@@ -68,9 +73,10 @@ function App() {
   const seen = new Set(seenNotices);
   const notices =
     store.status === "ready"
-      ? sortNotices(
-          localNotices(TERMS, modules, examOffice, checklist.done, today),
-        )
+      ? sortNotices([
+          ...studipNotices(studip.changes, modules, today),
+          ...localNotices(TERMS, modules, examOffice, checklist.done, today),
+        ])
       : [];
   const unreadNotices = notices.filter((n) => !seen.has(n.id));
 
@@ -196,6 +202,11 @@ function App() {
               error={checklist.error}
             />
             <DocumentsPanel />
+            <StudipPanel
+              studip={studip}
+              accountsEnabled={accountsEnabled}
+              onLogIn={() => setAccountOpen(true)}
+            />
           </>
         )}
 

@@ -80,6 +80,22 @@ The planner runs in **local mode** out of the box. To turn on accounts:
 
 The anon key is public by design. What protects the data is row-level security: every user can only read and change their own modules.
 
+### Stud.IP changes (optional)
+
+Students can paste their personal Stud.IP calendar link (Stud.IP → **Planner** → **Share calendar** → **Link to this calendar**). A scheduled Edge Function checks each link every 30 minutes and turns changes into site notices: cancelled sessions, room changes and moved sessions.
+
+1. Run [`supabase/schema.sql`](supabase/schema.sql) again: it adds `studip_feeds` and `studip_changes`.
+2. Deploy the function: `supabase functions deploy studip-sync --no-verify-jwt`
+3. Set its secret: `supabase secrets set CRON_SECRET=<a long random string>`
+4. Enable the `pg_cron` and `pg_net` extensions, fill in the placeholders in [`supabase/studip-sync-schedule.sql`](supabase/studip-sync-schedule.sql) and run it.
+
+How the link is protected:
+
+- It works like a key to a timetable, so the browser can **save or replace it but never read it back** (column privileges), and only the owner's row is visible (row-level security).
+- The database and the function only accept `https://studip.tu-braunschweig.de/` links, and the function refuses redirects, so it can't be used to fetch anything else.
+- The function only runs with the `CRON_SECRET`, which is kept in Supabase Vault.
+- Removing the link in the planner deletes it and its changes; resetting it in Stud.IP makes the old link useless.
+
 ## Project structure
 
 ```
@@ -89,7 +105,8 @@ src/
   components/             bricks, semester board, progress wall, exam tickets, forms, dialogs, states
   hooks/                  useModules, useLocalStorage, useAuth, useTheme, useToday
   lib/                    validation, statistics, storage parsing, Supabase mapping, sample degree
-supabase/schema.sql       table, constraints and row-level security
+supabase/schema.sql       tables, constraints and row-level security
+supabase/functions/       studip-sync Edge Function and the shared Stud.IP feed parser
 .github/workflows/        CI and GitHub Pages deploy
 assets/                   screenshots
 ```
