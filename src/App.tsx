@@ -5,6 +5,8 @@ import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Dialog } from "./components/Dialog";
 import { ExamTickets } from "./components/ExamTickets";
 import { ImportBanner } from "./components/ImportBanner";
+import { EmptyState, ErrorState, LoadingState } from "./components/States";
+import { sampleModules } from "./lib/sample";
 import { Header } from "./components/Header";
 import { ModuleForm } from "./components/ModuleForm";
 import { ProgressPanel } from "./components/ProgressPanel";
@@ -81,18 +83,10 @@ function App() {
           </div>
         </section>
 
-        {store.status === "loading" && (
-          <p role="status">Loading your modules…</p>
-        )}
+        {store.status === "loading" && <LoadingState />}
 
         {store.status === "error" && (
-          <div className="error-state" role="alert">
-            <h2>Your modules could not be loaded</h2>
-            <p>{store.loadError}</p>
-            <button type="button" className="button" onClick={store.retry}>
-              Try again
-            </button>
-          </div>
+          <ErrorState message={store.loadError} onRetry={store.retry} />
         )}
 
         {offerImport && (
@@ -105,7 +99,14 @@ function App() {
           />
         )}
 
-        {store.status === "ready" && (
+        {store.status === "ready" && modules.length === 0 && (
+          <EmptyState
+            onAdd={() => setEditing({ mode: "add" })}
+            onTrySample={() => sampleModules().forEach(store.add)}
+          />
+        )}
+
+        {store.status === "ready" && modules.length > 0 && (
           <>
             <div className="dashboard">
               <ProgressPanel
