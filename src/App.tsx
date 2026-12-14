@@ -1,56 +1,39 @@
 import { useState } from "react";
-import { useLocalStorage } from "./hooks/useLocalStorage";
-import {
-  MODULES_KEY,
-  parseModules,
-  parseTarget,
-  TARGET_KEY,
-} from "./lib/storage";
-import { ProgressPanel } from "./components/ProgressPanel";
-import { ExamTickets } from "./components/ExamTickets";
 import { AccountButton } from "./components/AccountButton";
 import { AccountDialog } from "./components/AccountDialog";
-import { useAuth } from "./hooks/useAuth";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Dialog } from "./components/Dialog";
+import { ExamTickets } from "./components/ExamTickets";
 import { Header } from "./components/Header";
-import { SemesterBoard } from "./components/SemesterBoard";
 import { ModuleForm } from "./components/ModuleForm";
+import { ProgressPanel } from "./components/ProgressPanel";
+import { SemesterBoard } from "./components/SemesterBoard";
+import { useAuth } from "./hooks/useAuth";
+import { useLocalStorage } from "./hooks/useLocalStorage";
+import { useModules } from "./hooks/useModules";
 import { toFormValues } from "./lib/formValues";
-import { newId } from "./lib/id";
+import { parseTarget, TARGET_KEY } from "./lib/storage";
 import type { Module, ModuleInput } from "./types";
-
-const NO_MODULES: Module[] = [];
 
 type Editing = { mode: "add" } | { mode: "edit"; module: Module } | null;
 
 function App() {
-  const [modules, setModules, storageProblem] = useLocalStorage(
-    MODULES_KEY,
-    NO_MODULES,
-    parseModules,
-  );
-  const [target, setTarget] = useLocalStorage(TARGET_KEY, 180, parseTarget);
   const auth = useAuth();
+  const store = useModules(auth.status, auth.user);
+  const [target, setTarget] = useLocalStorage(TARGET_KEY, 180, parseTarget);
   const [accountOpen, setAccountOpen] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Module | null>(null);
+  const { modules } = store;
 
   function save(input: ModuleInput) {
-    if (editing?.mode === "edit") {
-      const id = editing.module.id;
-      setModules((list) =>
-        list.map((m) => (m.id === id ? { ...input, id } : m)),
-      );
-    } else {
-      setModules((list) => [...list, { ...input, id: newId() }]);
-    }
+    if (editing?.mode === "edit") store.update(editing.module.id, input);
+    else store.add(input);
     setEditing(null);
   }
 
   function confirmDelete() {
-    if (!deleting) return;
-    setModules((list) => list.filter((m) => m.id !== deleting.id));
+    if (deleting) store.remove(deleting.id);
     setDeleting(null);
   }
 
@@ -59,6 +42,7 @@ function App() {
       <Header onAdd={() => setEditing({ mode: "add" })}>
         <AccountButton auth={auth} onClick={() => setAccountOpen(true)} />
       </Header>
+
       <main className="page">
         <section className="hero">
           <div>
@@ -72,36 +56,71 @@ function App() {
           </div>
         </section>
 
-        <div className="dashboard">
-          <ProgressPanel
-            modules={modules}
-            target={target}
-            onTargetChange={setTarget}
-          />
-          <ExamTickets modules={modules} />
-        </div>
+        {store.status === "loading" && (
+          <p role="status">Loading your modules…</p>
+        )}
 
-        <section className="board" aria-labelledby="board-title">
-          <div className="board__header">
-            <div>
-              <h2 id="board-title">Your semesters</h2>
-              <p>Click a brick to edit it. A full semester is about 30 ECTS.</p>
-            </div>
+        {store.status === "error" && (
+          <div className="error-state" role="alert">
+            <h2>Your modules could not be loaded</h2>
+            <p>{store.loadError}</p>
+            <button type="button" className="button" onClick={store.retry}>
+              Try again
+            </button>
           </div>
-          <SemesterBoard
-            modules={modules}
-            onEdit={(m) => setEditing({ mode: "edit", module: m })}
-            onDelete={setDeleting}
-          />
-        </section>
-        {storageProblem && (
+        )}
+
+        {store.status === "ready" && (
+          <>
+            <div className="dashboard">
+              <ProgressPanel
+                modules={modules}
+                target={target}
+                onTargetChange={setTarget}
+              />
+              <ExamTickets modules={modules} />
+            </div>
+
+            <section className="board" aria-labelledby="board-title">
+              <div className="board__header">
+                <div>
+                  <h2 id="board-title">Your semesters</h2>
+                  <p>
+                    Click a brick to edit it. A full semester is about 30 ECTS.
+                  </p>
+                </div>
+              </div>
+              <SemesterBoard
+                modules={modules}
+                onEdit={(m) => setEditing({ mode: "edit", module: m })}
+                onDelete={setDeleting}
+              />
+            </section>
+          </>
+        )}
+
+        {store.source === "local" && store.storageProblem && (
           <p className="form-alert" role="status">
-            {storageProblem === "blocked"
+            {store.storageProblem === "blocked"
               ? "Your browser blocks storage, so changes are lost when you close this tab."
               : "Your browser storage is full, so the latest changes are not saved."}
           </p>
         )}
       </main>
+
+      {store.saveError && (
+        <div className="toast" role="alert">
+          <span>{store.saveError}</span>
+          <button
+            type="button"
+            className="icon-button"
+            onClick={store.dismissSaveError}
+            aria-label="Dismiss"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       <Dialog
         open={editing !== null}
