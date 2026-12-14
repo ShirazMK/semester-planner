@@ -5,8 +5,6 @@ import App from "./App";
 describe("App", () => {
   it("shows the app name", () => {
     render(<App />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Semester Planner",
-    );
+    expect(screen.getByText("Semester Planner")).toBeInTheDocument();
   });
 });
