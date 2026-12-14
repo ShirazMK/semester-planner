@@ -356,6 +356,69 @@ button {
   max-width: 46ch;
 }
 
+.stamp {
+  position: relative;
+  flex-shrink: 0;
+  width: 9.5rem;
+  aspect-ratio: 1;
+  margin-right: 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--brick-ink);
+  box-shadow: var(--shadow);
+  transform: rotate(-8deg);
+}
+
+.stamp svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.stamp__ring {
+  transform-origin: 100px 100px;
+  animation: stamp-spin 28s linear infinite;
+}
+
+.stamp text {
+  fill: currentColor;
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+@keyframes stamp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.stamp__center {
+  position: absolute;
+  inset: 26%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border: 2px dashed var(--brick-ink);
+  border-radius: 50%;
+  background: color-mix(in srgb, #fff 45%, var(--sun));
+}
+
+.stamp__center strong {
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.stamp__center span {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
 .dashboard {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
@@ -1343,6 +1406,11 @@ main:focus {
 }
 
 @media (max-width: 720px) {
+  /* The progress panel right below shows the same number */
+  .stamp {
+    display: none;
+  }
+
   .page {
     padding-top: 1.25rem;
   }
