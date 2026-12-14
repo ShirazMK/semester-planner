@@ -8,6 +8,9 @@ import {
 } from "./lib/storage";
 import { ProgressPanel } from "./components/ProgressPanel";
 import { ExamTickets } from "./components/ExamTickets";
+import { AccountButton } from "./components/AccountButton";
+import { AccountDialog } from "./components/AccountDialog";
+import { useAuth } from "./hooks/useAuth";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Dialog } from "./components/Dialog";
 import { Header } from "./components/Header";
@@ -28,6 +31,8 @@ function App() {
     parseModules,
   );
   const [target, setTarget] = useLocalStorage(TARGET_KEY, 180, parseTarget);
+  const auth = useAuth();
+  const [accountOpen, setAccountOpen] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Module | null>(null);
 
@@ -51,7 +56,9 @@ function App() {
 
   return (
     <>
-      <Header onAdd={() => setEditing({ mode: "add" })} />
+      <Header onAdd={() => setEditing({ mode: "add" })}>
+        <AccountButton auth={auth} onClick={() => setAccountOpen(true)} />
+      </Header>
       <main className="page">
         <section className="hero">
           <div>
@@ -115,6 +122,12 @@ function App() {
           />
         )}
       </Dialog>
+
+      <AccountDialog
+        open={accountOpen}
+        auth={auth}
+        onClose={() => setAccountOpen(false)}
+      />
 
       <ConfirmDialog
         open={deleting !== null}
