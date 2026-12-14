@@ -12,7 +12,8 @@ interface ChecklistProps {
   modules: Module[];
   office: ExamOfficeId | null;
   done: ReadonlySet<string>;
-  onToggle: (itemId: string) => void;
+  /** Fee items are ticked in the checklist, registrations on the module */
+  onToggle: (item: ChecklistItem) => void;
   error: string | null;
 }
 
@@ -98,7 +99,7 @@ export function Checklist({
                 type="checkbox"
                 className="todo__box"
                 checked={item.state === "done"}
-                onChange={() => onToggle(item.id)}
+                onChange={() => onToggle(item)}
               />
               <span className="todo__text">
                 <span className="todo__title">{item.label}</span>

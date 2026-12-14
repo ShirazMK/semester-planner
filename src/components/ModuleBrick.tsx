@@ -1,3 +1,4 @@
+import { needsRegistration } from "../lib/checklist";
 import { brickColor } from "../lib/colors";
 import { STATUS_LABELS, type Module } from "../types";
 
@@ -15,9 +16,16 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
 /** A module drawn as a brick: its width follows its ECTS, its texture its status. */
 export function ModuleBrick({ module, onEdit, onDelete }: ModuleBrickProps) {
   const color = brickColor(module.name);
+  const exam = needsRegistration(module);
+  const registration = exam
+    ? module.registered
+      ? "registered for the exam"
+      : "not registered for the exam yet"
+    : null;
   const details = [
     `${module.ects} ECTS`,
     STATUS_LABELS[module.status],
+    registration,
     module.grade !== undefined ? `grade ${module.grade.toFixed(1)}` : null,
   ]
     .filter(Boolean)
@@ -47,6 +55,15 @@ export function ModuleBrick({ module, onEdit, onDelete }: ModuleBrickProps) {
         {module.grade !== undefined && module.status === "passed" && (
           <span className="brick__grade" aria-hidden="true">
             {module.grade.toFixed(1)}
+          </span>
+        )}
+        {exam && (
+          <span
+            className={`brick__reg${module.registered ? " brick__reg--done" : ""}`}
+            aria-hidden="true"
+            title={module.registered ? "Registered" : "Not registered yet"}
+          >
+            {module.registered ? "✓" : ""}
           </span>
         )}
         <span className="visually-hidden">{STATUS_LABELS[module.status]}</span>

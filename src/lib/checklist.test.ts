@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { TERMS } from "../data/tuBraunschweig";
 import type { Module } from "../types";
-import { checklistItems, checklistWarning, examModules } from "./checklist";
+import {
+  checklistItems,
+  checklistWarning,
+  examModules,
+  needsRegistration,
+  registrationClosingSoon,
+  registrationDeadline,
+} from "./checklist";
 
 const mod = (id: string, extra: Partial<Module> = {}): Module => ({
   id,
@@ -69,13 +76,11 @@ describe("checklistItems", () => {
     const first = items.find((i) => i.kind === "registration")!;
     expect(first.state).toBe("warning");
 
-    const ticked = checklistItems(
-      TERMS,
-      modules,
-      "informatik",
-      new Set([first.id]),
-      today,
+    // Registering is saved on the module itself
+    const registered = modules.map((m) =>
+      m.id === first.module!.id ? { ...m, registered: true } : m,
     );
+    const ticked = checklistItems(TERMS, registered, "informatik", none, today);
     expect(ticked.find((i) => i.id === first.id)!.state).toBe("done");
     // Done items go to the end
     expect(ticked.at(-1)!.id).toBe(first.id);
@@ -127,5 +132,31 @@ describe("checklistWarning", () => {
     expect(
       checklistWarning(checklistItems(TERMS, [], null, none, "2027-01-31")),
     ).toBe("The semester fee is due in 1 day.");
+  });
+});
+
+describe("registration helpers", () => {
+  it("knows which modules still need a registration", () => {
+    expect(needsRegistration(mod("x"))).toBe(true);
+    expect(needsRegistration(mod("x", { status: "planned" }))).toBe(false);
+    expect(
+      needsRegistration(
+        mod("x", { status: "planned", examDate: "2027-02-01" }),
+      ),
+    ).toBe(true);
+    expect(needsRegistration(mod("x", { status: "passed" }))).toBe(false);
+  });
+
+  it("flags the last week before registration closes", () => {
+    const at = (today: string) =>
+      registrationClosingSoon(registrationDeadline(TERMS, "informatik", today));
+    expect(at("2026-12-14")).toBe(false);
+    expect(at("2027-01-07")).toBe(false);
+    expect(at("2027-01-08")).toBe(true);
+    expect(at("2027-01-15")).toBe(true);
+    expect(at("2027-01-16")).toBe(false);
+    expect(
+      registrationClosingSoon(registrationDeadline(TERMS, null, "2027-01-10")),
+    ).toBe(false);
   });
 });

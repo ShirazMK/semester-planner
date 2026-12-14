@@ -114,3 +114,27 @@ describe("ModuleForm", () => {
     expect(onCancel).toHaveBeenCalled();
   });
 });
+
+describe("ModuleForm registration switch", () => {
+  it("saves the registration for a module in progress", async () => {
+    const { onSubmit, user } = setup();
+    await user.type(screen.getByLabelText("Module name"), "Databases");
+    await user.type(screen.getByLabelText("ECTS"), "6");
+    await user.click(screen.getByRole("radio", { name: "In progress" }));
+    await user.click(
+      screen.getByRole("checkbox", { name: "Registered for the exam" }),
+    );
+    await user.click(submit());
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "in-progress", registered: true }),
+    );
+  });
+
+  it("is switched off for passed modules", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("radio", { name: "Passed" }));
+    expect(
+      screen.getByRole("checkbox", { name: "Registered for the exam" }),
+    ).toBeDisabled();
+  });
+});

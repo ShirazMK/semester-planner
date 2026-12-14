@@ -1650,7 +1650,8 @@ button {
 
 /* Very narrow bricks (2–3 ECTS): the grade stamp would cover the name */
 @container (max-width: 100px) {
-  .brick__grade {
+  .brick__grade,
+  .brick__reg {
     display: none;
   }
   .brick__name {
@@ -2077,6 +2078,155 @@ main:focus {
   padding: 0 1.25rem 2.5rem;
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+/* ---------- Exam registration status ---------- */
+
+/* A ticket-punch mark where passed bricks show their grade */
+.brick__reg {
+  position: absolute;
+  right: 0.55rem;
+  bottom: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border: 2px dashed var(--brick-ink);
+  border-radius: 5px;
+  background: color-mix(in srgb, #fff 35%, transparent);
+  color: var(--paper);
+  font-size: 0.8rem;
+  font-weight: 900;
+  line-height: 1;
+  transform: rotate(-6deg);
+}
+
+/* Keep the exam date clear of the mark */
+.brick__main:has(.brick__reg) .brick__meta {
+  padding-right: 1.9rem;
+}
+
+.brick__reg--done {
+  border-style: solid;
+  background: var(--brick-ink);
+  color: #fff;
+}
+
+.ticket__reg {
+  align-self: flex-start;
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.ticket__reg--open {
+  color: var(--muted);
+}
+
+.ticket__reg--done {
+  padding: 0 0.45rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+}
+
+.ticket__reg--urgent {
+  padding: 0.05rem 0.5rem 0.05rem 1rem;
+  border: 2px solid var(--brick-ink);
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(
+        -45deg,
+        var(--sun) 0 5px,
+        var(--brick-ink) 5px 10px
+      )
+      left / 0.5rem 100% no-repeat,
+    var(--sun);
+  color: var(--brick-ink);
+}
+
+/* An urgent ticket gets the hazard edge along its stub */
+.ticket-wrap--urgent .ticket__days {
+  border-right-style: solid;
+  box-shadow: inset 0 -7px 0 0 transparent;
+  background:
+    repeating-linear-gradient(
+        -45deg,
+        var(--sun) 0 6px,
+        var(--brick-ink) 6px 12px
+      )
+      bottom / 100% 0.45rem no-repeat,
+    var(--c);
+}
+
+/* The "Registered" switch in the module form */
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0.25rem 0 1.1rem;
+  cursor: pointer;
+}
+
+.switch--off {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.switch__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.switch__track {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.9rem;
+  height: 1.6rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 2px 2px 0 var(--shadow-color);
+  transition: background 0.15s;
+}
+
+.switch__track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--surface);
+  transition: transform 0.15s;
+}
+
+.switch__input:checked + .switch__track {
+  background: var(--mint);
+}
+
+.switch__input:checked + .switch__track::after {
+  transform: translateX(1.3rem);
+}
+
+.switch__input:focus-visible + .switch__track {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.switch__text {
+  display: grid;
+}
+
+.switch__label {
+  font-weight: 700;
+}
+
+.switch .field__hint {
+  margin: 0;
 }
 
 /* ---------- Responsive ---------- */

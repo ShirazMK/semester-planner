@@ -77,6 +77,9 @@ export function validateModule(values: ModuleFormValues): ValidationResult {
       status: values.status,
       ...(grade !== undefined && { grade }),
       ...(examDate !== "" && { examDate }),
+      // A passed module has no registration left to track
+      ...(values.registered &&
+        values.status !== "passed" && { registered: true }),
     },
   };
 }

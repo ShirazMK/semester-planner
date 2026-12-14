@@ -14,6 +14,10 @@ create table if not exists public.modules (
   updated_at timestamptz not null default now()
 );
 
+-- Added later (exam registration status): safe to run on an existing table
+alter table public.modules
+  add column if not exists registered boolean not null default false;
+
 create index if not exists modules_user_id_idx on public.modules (user_id);
 
 -- Row-level security: every user can only see and change their own modules.

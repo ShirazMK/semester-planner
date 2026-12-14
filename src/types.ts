@@ -26,6 +26,8 @@ export interface Module {
   grade?: number;
   /** Exam day as an ISO date, e.g. "2027-02-14" */
   examDate?: string;
+  /** Registered for the exam in TUconnect. Only for modules not passed yet. */
+  registered?: boolean;
 }
 
 /** A module before it has an id, e.g. the result of the form. */

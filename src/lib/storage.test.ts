@@ -47,3 +47,14 @@ describe("parseTarget", () => {
     expect(parseTarget(120)).toBe(120);
   });
 });
+
+describe("parseModules registration", () => {
+  it("keeps a registration only on modules not passed yet", () => {
+    const [open, passed] = parseModules([
+      { ...good, id: "o", status: "in-progress", registered: true },
+      { ...good, id: "p", registered: true },
+    ]);
+    expect(open.registered).toBe(true);
+    expect(passed.registered).toBeUndefined();
+  });
+});

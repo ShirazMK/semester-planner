@@ -19,19 +19,23 @@ const modules: Module[] = [
 ];
 
 function Harness() {
+  const [list, setList] = useState(modules);
   const [done, setDone] = useState<Set<string>>(new Set());
   return (
     <Checklist
-      modules={modules}
+      modules={list}
       office="informatik"
       done={done}
-      onToggle={(id) =>
-        setDone((set) => {
-          const next = new Set(set);
-          if (next.has(id)) next.delete(id);
-          else next.add(id);
-          return next;
-        })
+      onToggle={(item) =>
+        item.module
+          ? setList((all) =>
+              all.map((m) =>
+                m.id === item.module!.id
+                  ? { ...m, registered: !m.registered }
+                  : m,
+              ),
+            )
+          : setDone((set) => new Set(set).add(item.id))
       }
       error={null}
     />

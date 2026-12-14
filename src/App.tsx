@@ -18,6 +18,7 @@ import { useTheme } from "./hooks/useTheme";
 import { useExamOffice } from "./hooks/useExamOffice";
 import { SemesterTimeline } from "./components/SemesterTimeline";
 import { Checklist } from "./components/Checklist";
+import type { ChecklistItem } from "./lib/checklist";
 import { useChecklist } from "./hooks/useChecklist";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { useLocalStorage } from "./hooks/useLocalStorage";
@@ -75,6 +76,15 @@ function App() {
     setDeleting(null);
   }
 
+  /** A registration lives on its module (and shows on its brick); the fee in the checklist. */
+  function toggleChecklistItem(item: ChecklistItem) {
+    if (item.kind === "registration" && item.module) {
+      const { id, registered, ...input } = item.module;
+      store.update(id, registered ? input : { ...input, registered: true });
+    } else {
+      checklist.toggle(item.id);
+    }
+  }
   return (
     <>
       <a className="skip-link" href="#main">
@@ -132,7 +142,7 @@ function App() {
                 target={target}
                 onTargetChange={setTarget}
               />
-              <ExamTickets modules={modules} />
+              <ExamTickets modules={modules} office={examOffice} />
             </div>
           </>
         )}
@@ -147,7 +157,7 @@ function App() {
               modules={modules}
               office={examOffice}
               done={checklist.done}
-              onToggle={checklist.toggle}
+              onToggle={toggleChecklistItem}
               error={checklist.error}
             />
           </>
