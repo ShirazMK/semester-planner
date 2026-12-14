@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { useLocalStorage } from "./hooks/useLocalStorage";
-import { MODULES_KEY, parseModules } from "./lib/storage";
+import {
+  MODULES_KEY,
+  parseModules,
+  parseTarget,
+  TARGET_KEY,
+} from "./lib/storage";
+import { ProgressPanel } from "./components/ProgressPanel";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Dialog } from "./components/Dialog";
 import { Header } from "./components/Header";
@@ -20,6 +26,7 @@ function App() {
     NO_MODULES,
     parseModules,
   );
+  const [target, setTarget] = useLocalStorage(TARGET_KEY, 180, parseTarget);
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Module | null>(null);
 
@@ -56,6 +63,14 @@ function App() {
             </p>
           </div>
         </section>
+
+        <div className="dashboard">
+          <ProgressPanel
+            modules={modules}
+            target={target}
+            onTargetChange={setTarget}
+          />
+        </div>
 
         <section className="board" aria-labelledby="board-title">
           <div className="board__header">
