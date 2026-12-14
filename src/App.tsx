@@ -12,6 +12,8 @@ import { ModuleForm } from "./components/ModuleForm";
 import { ProgressPanel } from "./components/ProgressPanel";
 import { SemesterBoard } from "./components/SemesterBoard";
 import { useAuth } from "./hooks/useAuth";
+import { useTheme } from "./hooks/useTheme";
+import { ThemeToggle } from "./components/ThemeToggle";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { useModules } from "./hooks/useModules";
 import { toFormValues } from "./lib/formValues";
@@ -29,6 +31,7 @@ type Editing = { mode: "add" } | { mode: "edit"; module: Module } | null;
 
 function App() {
   const auth = useAuth();
+  const { choice, theme, cycle } = useTheme();
   const store = useModules(auth.status, auth.user);
   const [target, setTarget] = useLocalStorage(TARGET_KEY, 180, parseTarget);
   const [dismissedImports, setDismissedImports] = useLocalStorage(
@@ -67,6 +70,7 @@ function App() {
   return (
     <>
       <Header onAdd={() => setEditing({ mode: "add" })}>
+        <ThemeToggle choice={choice} theme={theme} onCycle={cycle} />
         <AccountButton auth={auth} onClick={() => setAccountOpen(true)} />
       </Header>
 
