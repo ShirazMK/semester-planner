@@ -3,6 +3,14 @@ import { isIsoDate } from "./validate";
 
 export const MODULES_KEY = "semester-planner:modules";
 export const TARGET_KEY = "semester-planner:target";
+export const IMPORT_DISMISSED_KEY = "semester-planner:import-dismissed";
+
+/** A list of strings, e.g. user ids, or an empty list. */
+export function parseStringList(raw: unknown): string[] {
+  return Array.isArray(raw)
+    ? raw.filter((x): x is string => typeof x === "string")
+    : [];
+}
 
 /**
  * Turns whatever was found in storage into a clean list of modules.

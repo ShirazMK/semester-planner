@@ -4,6 +4,7 @@ import { AccountDialog } from "./components/AccountDialog";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { Dialog } from "./components/Dialog";
 import { ExamTickets } from "./components/ExamTickets";
+import { ImportBanner } from "./components/ImportBanner";
 import { Header } from "./components/Header";
 import { ModuleForm } from "./components/ModuleForm";
 import { ProgressPanel } from "./components/ProgressPanel";
@@ -12,8 +13,15 @@ import { useAuth } from "./hooks/useAuth";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { useModules } from "./hooks/useModules";
 import { toFormValues } from "./lib/formValues";
-import { parseTarget, TARGET_KEY } from "./lib/storage";
+import {
+  IMPORT_DISMISSED_KEY,
+  parseStringList,
+  parseTarget,
+  TARGET_KEY,
+} from "./lib/storage";
 import type { Module, ModuleInput } from "./types";
+
+const NO_IDS: string[] = [];
 
 type Editing = { mode: "add" } | { mode: "edit"; module: Module } | null;
 
@@ -21,10 +29,27 @@ function App() {
   const auth = useAuth();
   const store = useModules(auth.status, auth.user);
   const [target, setTarget] = useLocalStorage(TARGET_KEY, 180, parseTarget);
+  const [dismissedImports, setDismissedImports] = useLocalStorage(
+    IMPORT_DISMISSED_KEY,
+    NO_IDS,
+    parseStringList,
+  );
   const [accountOpen, setAccountOpen] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Module | null>(null);
   const { modules } = store;
+
+  const offerImport =
+    store.source === "account" &&
+    store.status === "ready" &&
+    store.localModules.length > 0 &&
+    auth.user !== null &&
+    !dismissedImports.includes(auth.user.id);
+
+  async function moveLocalIntoAccount() {
+    await store.importIntoAccount(store.localModules);
+    store.clearLocal();
+  }
 
   function save(input: ModuleInput) {
     if (editing?.mode === "edit") store.update(editing.module.id, input);
@@ -68,6 +93,16 @@ function App() {
               Try again
             </button>
           </div>
+        )}
+
+        {offerImport && (
+          <ImportBanner
+            count={store.localModules.length}
+            onMove={moveLocalIntoAccount}
+            onDismiss={() =>
+              setDismissedImports((ids) => [...ids, auth.user!.id])
+            }
+          />
         )}
 
         {store.status === "ready" && (
