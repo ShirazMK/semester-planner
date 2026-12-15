@@ -1572,6 +1572,320 @@ button {
   margin: 1.1rem 0 0;
 }
 
+/* ---------- Notice board (site notices, never pop-ups) ---------- */
+
+.notices {
+  --hazard: repeating-linear-gradient(
+    -45deg,
+    var(--sun) 0 7px,
+    var(--brick-ink) 7px 14px
+  );
+  margin: 0 0 1.75rem;
+  animation: notice-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* The slim strip: a site sign, a sentence and a button */
+.notice-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.55rem 0.6rem 0.55rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-small);
+}
+
+/* Urgent: a hazard edge, the only "alarm" the planner ever uses */
+.notices--urgent .notice-strip {
+  padding-left: 1.4rem;
+  background:
+    var(--hazard) left / 0.65rem 100% no-repeat,
+    color-mix(in srgb, var(--sun) 14%, var(--surface));
+}
+
+/* A small metal plaque with two screws */
+.notice-strip__sign {
+  position: relative;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0.28rem 0.85rem;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.notice-strip__sign::before,
+.notice-strip__sign::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--paper);
+  opacity: 0.7;
+}
+
+.notice-strip__sign::before {
+  left: 0.3rem;
+}
+
+.notice-strip__sign::after {
+  right: 0.3rem;
+}
+
+.notice-strip__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.notice-strip__more {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.notice-strip__toggle {
+  flex-shrink: 0;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+/* The board: pinned paper notes */
+.notice-board {
+  margin-top: 1.4rem;
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 1.6rem 1.25rem;
+  margin: 0;
+  padding: 0.6rem 0.25rem 0.25rem;
+  list-style: none;
+}
+
+.note {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  padding: 1.25rem 1.1rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px 4px 12px 4px;
+  background: color-mix(in srgb, var(--sun) 12%, var(--surface));
+  box-shadow: var(--shadow);
+  transform: rotate(-1.1deg);
+  animation: note-pin 0.35s ease-out both;
+}
+
+.note:nth-child(even) {
+  transform: rotate(0.9deg);
+  background: color-mix(in srgb, var(--sky) 10%, var(--surface));
+}
+
+.note:nth-child(3n) {
+  transform: rotate(-0.4deg);
+  background: color-mix(in srgb, var(--mint) 10%, var(--surface));
+}
+
+@keyframes note-pin {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+/* A strip of tape holding the note */
+.note__tape {
+  position: absolute;
+  top: -0.8rem;
+  left: 50%;
+  width: 4.6rem;
+  height: 1.35rem;
+  translate: -50% 0;
+  rotate: -3deg;
+  border-left: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+  border-right: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+  background: color-mix(in srgb, var(--lilac) 45%, transparent);
+  backdrop-filter: blur(1px);
+}
+
+.note--urgent {
+  padding-top: 1.55rem;
+}
+
+.note--urgent::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.55rem;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 2px 2px 0 0;
+  background: var(--hazard);
+}
+
+.note--urgent .note__tape {
+  top: -0.65rem;
+}
+
+.note__title {
+  font-size: 1.02rem;
+}
+
+.note__body {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.note__from {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.note__got-it {
+  justify-self: start;
+  margin-top: 0.35rem;
+  padding: 0.3rem 0.85rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--shadow-color);
+  cursor: pointer;
+}
+
+.note__got-it:hover {
+  background: var(--paper);
+}
+
+.note__got-it:active {
+  translate: 2px 2px;
+  box-shadow: none;
+}
+
+.note--seen {
+  opacity: 0.72;
+  box-shadow: var(--shadow-small);
+}
+
+/* "Got it" files the note with a rubber stamp */
+.note__stamp {
+  justify-self: start;
+  margin-top: 0.35rem;
+  padding: 0.1rem 0.55rem;
+  border: 2.5px solid currentColor;
+  border-radius: 5px;
+  color: color-mix(in srgb, var(--mint) 55%, var(--ink));
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transform: rotate(-9deg);
+  animation: stamp 0.25s ease-out;
+}
+
+:root[data-theme="dark"] .note__stamp {
+  color: var(--mint);
+}
+
+/* The header counter: a little rubber stamp, not a red bell */
+.notice-stamp {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  padding: 0;
+  border: 2px solid var(--brick-ink);
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--brick-ink);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow:
+    inset 0 0 0 3px var(--sun),
+    inset 0 0 0 4.5px var(--brick-ink),
+    var(--shadow-small);
+  transform: rotate(-8deg);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.notice-stamp:hover {
+  transform: rotate(0deg) scale(1.06);
+}
+
+.notice-stamp--urgent {
+  background: var(--tomato);
+  box-shadow:
+    inset 0 0 0 3px var(--tomato),
+    inset 0 0 0 4.5px var(--brick-ink),
+    var(--shadow-small);
+}
+
+.notice-stamp:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* A cancelled session: a missing brick in the corner, until you look */
+.brick--gap::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: 2.1rem;
+  width: 2.6rem;
+  height: 1.35rem;
+  border: 2px dashed var(--ink);
+  border-top: 0;
+  border-radius: 0 0 5px 5px;
+  background: var(--surface);
+  pointer-events: none;
+}
+
+.brick--gap {
+  outline: 2px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .notice-strip {
+    flex-wrap: wrap;
+  }
+
+  .notice-strip__text {
+    flex-basis: 100%;
+    order: 2;
+  }
+
+  .notice-strip__toggle {
+    margin-left: auto;
+  }
+}
+
 /* ---------- Semester board ---------- */
 
 .board__header {

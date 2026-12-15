@@ -19,6 +19,10 @@ import { useExamOffice } from "./hooks/useExamOffice";
 import { SemesterTimeline } from "./components/SemesterTimeline";
 import { Checklist } from "./components/Checklist";
 import { DocumentsPanel } from "./components/DocumentsPanel";
+import { NoticeBoard, NoticeStamp } from "./components/NoticeBoard";
+import { TERMS } from "./data/tuBraunschweig";
+import { useToday } from "./hooks/useToday";
+import { gapModules, localNotices, sortNotices } from "./lib/notices";
 import type { ChecklistItem } from "./lib/checklist";
 import { useChecklist } from "./hooks/useChecklist";
 import { ThemeToggle } from "./components/ThemeToggle";
@@ -27,6 +31,7 @@ import { useModules } from "./hooks/useModules";
 import { toFormValues } from "./lib/formValues";
 import {
   IMPORT_DISMISSED_KEY,
+  NOTICES_SEEN_KEY,
   parseStringList,
   parseTarget,
   TARGET_KEY,
@@ -53,6 +58,21 @@ function App() {
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Module | null>(null);
   const { modules } = store;
+  const today = useToday();
+  const [seenNotices, setSeenNotices] = useLocalStorage(
+    NOTICES_SEEN_KEY,
+    NO_IDS,
+    parseStringList,
+  );
+  const [noticesOpen, setNoticesOpen] = useState(false);
+  const seen = new Set(seenNotices);
+  const notices =
+    store.status === "ready"
+      ? sortNotices(
+          localNotices(TERMS, modules, examOffice, checklist.done, today),
+        )
+      : [];
+  const unreadNotices = notices.filter((n) => !seen.has(n.id));
 
   const offerImport =
     store.source === "account" &&
@@ -92,11 +112,24 @@ function App() {
         Skip to your planner
       </a>
       <Header onAdd={() => setEditing({ mode: "add" })}>
+        <NoticeStamp
+          count={unreadNotices.length}
+          urgent={unreadNotices.some((n) => n.urgent)}
+          onOpen={() => setNoticesOpen(true)}
+        />
         <ThemeToggle choice={choice} theme={theme} onCycle={cycle} />
         <AccountButton auth={auth} onClick={() => setAccountOpen(true)} />
       </Header>
 
       <main className="page" id="main" tabIndex={-1}>
+        <NoticeBoard
+          notices={notices}
+          seen={seen}
+          onSeen={(id) => setSeenNotices((ids) => [...ids, id])}
+          open={noticesOpen}
+          onOpenChange={setNoticesOpen}
+        />
+
         <section className="hero">
           <div>
             <h1>
@@ -181,6 +214,7 @@ function App() {
                 modules={modules}
                 onEdit={(m) => setEditing({ mode: "edit", module: m })}
                 onDelete={setDeleting}
+                gaps={gapModules(notices, seen)}
               />
             </section>
           </>

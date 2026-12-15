@@ -6,6 +6,8 @@ interface SemesterBoardProps {
   modules: Module[];
   onEdit: (module: Module) => void;
   onDelete: (module: Module) => void;
+  /** Modules with an unseen cancelled session */
+  gaps?: ReadonlySet<string>;
 }
 
 /** A normal full-time semester */
@@ -15,6 +17,7 @@ export function SemesterBoard({
   modules,
   onEdit,
   onDelete,
+  gaps,
 }: SemesterBoardProps) {
   const groups = groupBySemester(modules);
 
@@ -38,6 +41,7 @@ export function SemesterBoard({
                   module={module}
                   onEdit={onEdit}
                   onDelete={onDelete}
+                  gap={gaps?.has(module.id) ?? false}
                 />
               ))}
             </ul>
