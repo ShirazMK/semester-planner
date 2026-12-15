@@ -204,6 +204,8 @@ export function ModuleForm({
       >
         <input
           type="checkbox"
+          id="module-registered"
+          name="registered"
           className="switch__input"
           checked={values.status !== "passed" && values.registered}
           onChange={(e) => set("registered", e.target.checked)}
