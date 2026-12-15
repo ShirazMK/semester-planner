@@ -687,6 +687,457 @@ button {
   font-size: 1.4rem;
 }
 
+/* ---------- Semester timeline (a measuring tape for the term) ---------- */
+
+.timeline {
+  margin-bottom: 2.5rem;
+  --hazard: repeating-linear-gradient(
+    -45deg,
+    var(--sun) 0 7px,
+    var(--brick-ink) 7px 14px
+  );
+}
+
+.timeline__header {
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.office-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 22rem);
+  gap: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.office-picker select {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  box-shadow: var(--shadow-small);
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+/* The next thing to do, as a ticket stub */
+.next-up {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  margin-bottom: 1.4rem;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: var(--shadow-small);
+  overflow: hidden;
+}
+
+.next-up__count {
+  display: grid;
+  place-content: center;
+  min-width: 5.25rem;
+  padding: 0.6rem;
+  text-align: center;
+  background: var(--sky);
+  color: var(--brick-ink);
+  border-right: 2px dashed var(--brick-ink);
+}
+
+.next-up__count strong {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.next-up__count span,
+.next-up__label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.next-up__text {
+  display: grid;
+  align-content: center;
+  gap: 0.1rem;
+  padding: 0.65rem 1rem;
+}
+
+.next-up__label {
+  color: var(--muted);
+}
+
+.next-up__date {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Urgent: a building-site hazard edge, never a pop-up */
+.next-up--urgent .next-up__count {
+  background: var(--sun);
+  box-shadow: inset 8px 0 0 -2px var(--brick-ink);
+  border-left: 8px solid transparent;
+  border-image: var(--hazard) 1;
+  border-image-width: 0 0 0 8px;
+}
+
+/* The tape */
+.tape {
+  position: relative;
+  padding-top: 2.3rem;
+  margin-bottom: 1.5rem;
+}
+
+.tape__pins {
+  position: absolute;
+  inset: 0 0 1.6rem;
+  pointer-events: none;
+}
+
+.pin {
+  position: absolute;
+  top: 1.55rem;
+  bottom: 0;
+  width: 0;
+  border-left: 2px solid var(--ink);
+  z-index: 2;
+}
+
+.pin::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--tomato);
+}
+
+.pin__flag {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  transform: translateX(calc(var(--x) * -1%));
+  padding: 0.12rem 0.45rem;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+
+.pin--fee .pin__flag {
+  background: var(--sun);
+  color: var(--brick-ink);
+}
+
+.pin--past {
+  opacity: 0.4;
+}
+
+.tape__lanes {
+  position: relative;
+  height: calc(var(--lanes) * 1.85rem + 0.3rem);
+}
+
+.bar {
+  position: absolute;
+  top: calc(var(--lane) * 1.85rem);
+  height: 1.55rem;
+  display: flex;
+  align-items: center;
+  min-width: 6px;
+  padding: 0 0.45rem;
+  border: 2px solid var(--brick-ink);
+  border-radius: 6px;
+  background: var(--sky);
+  color: var(--brick-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.bar__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Same language as the bricks: solid, stripes and hatch */
+.bar--lectures {
+  background: var(--sky);
+}
+
+.bar--exam-registration {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--tomato) 0 8px,
+    color-mix(in srgb, var(--tomato) 70%, white) 8px 16px
+  );
+}
+
+.bar--exam-period {
+  background: var(--mint);
+}
+
+.bar--break {
+  background: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--lilac) 55%, var(--surface)) 0 5px,
+    transparent 5px 10px
+  );
+  border-style: dashed;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.bar--office-closed {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--ink);
+  color: var(--muted);
+}
+
+.bar--past {
+  opacity: 0.4;
+}
+
+.bar--urgent {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 5px var(--ink);
+}
+
+/* The ruler: one tick per day, a longer one per week */
+.tape__ruler {
+  position: relative;
+  height: 1.6rem;
+  border: 2px solid var(--brick-ink);
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--brick-ink), var(--brick-ink)) 0 0 / 100% 0 no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        var(--brick-ink) 0 1px,
+        transparent 1px calc(100% / var(--days))
+      )
+      0 0 / 100% 30% no-repeat,
+    var(--sun);
+}
+
+.tape__month {
+  position: absolute;
+  bottom: 0.05rem;
+  padding-left: 0.25rem;
+  border-left: 2px solid var(--brick-ink);
+  height: 80%;
+  display: flex;
+  align-items: flex-end;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--brick-ink);
+  line-height: 1.2;
+}
+
+.tape__today {
+  position: absolute;
+  top: 1.2rem;
+  bottom: -0.35rem;
+  width: 0;
+  border-left: 3px solid var(--danger-text);
+  z-index: 3;
+}
+
+.tape__today span {
+  position: absolute;
+  bottom: -1.5rem;
+  left: 0;
+  transform: translateX(calc(var(--x) * -1%));
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* The list: a vertical timeline with a spine */
+.deadlines {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  margin: 2rem 0 0;
+  padding: 0 0 0 0.2rem;
+  list-style: none;
+}
+
+.deadlines::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: calc(0.2rem + 1.75rem - 1px);
+  border-left: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.deadline {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.deadline__date {
+  position: relative;
+  display: grid;
+  place-content: center;
+  height: 3.5rem;
+  text-align: center;
+  border: 2px solid var(--brick-ink);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-small);
+}
+
+.deadline--fee .deadline__date {
+  background: var(--sun);
+  color: var(--brick-ink);
+}
+
+.deadline--exam-registration .deadline__date,
+.deadline--exam-withdrawal .deadline__date {
+  background: var(--tomato);
+  color: var(--brick-ink);
+}
+
+.deadline--exam-period .deadline__date {
+  background: var(--mint);
+  color: var(--brick-ink);
+}
+
+.deadline--lectures .deadline__date {
+  background: var(--sky);
+  color: var(--brick-ink);
+}
+
+.deadline--tba .deadline__date {
+  background: var(--surface);
+  color: var(--muted);
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.deadline__date strong {
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.deadline__date span {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.deadline__body {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.15rem 0 0.25rem;
+}
+
+.deadline__title {
+  font-weight: 700;
+}
+
+.deadline__amount {
+  font-family: var(--font-mono);
+}
+
+.deadline__status {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.deadline__note {
+  font-size: 0.85rem;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.deadline__source {
+  justify-self: start;
+  font-size: 0.78rem;
+  color: var(--ink);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.deadline__source:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Urgent rows get the hazard edge on their date block */
+.deadline--urgent .deadline__date::before {
+  content: "";
+  position: absolute;
+  inset: auto -2px -9px;
+  height: 7px;
+  border: 2px solid var(--brick-ink);
+  border-radius: 0 0 4px 4px;
+  background: var(--hazard);
+}
+
+.deadline--urgent .deadline__status {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.timeline__note {
+  margin: 1.25rem 0 0;
+  padding-top: 0.85rem;
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+/* On phones the tape is too small to read: the list is the timeline */
+@media (max-width: 720px) {
+  .tape {
+    display: none;
+  }
+
+  .deadlines {
+    margin-top: 0;
+  }
+
+  .office-picker {
+    width: 100%;
+  }
+}
+
 /* ---------- Semester board ---------- */
 
 .board__header {

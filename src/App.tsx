@@ -15,6 +15,8 @@ import { ProgressPanel } from "./components/ProgressPanel";
 import { SemesterBoard } from "./components/SemesterBoard";
 import { useAuth } from "./hooks/useAuth";
 import { useTheme } from "./hooks/useTheme";
+import { useExamOffice } from "./hooks/useExamOffice";
+import { SemesterTimeline } from "./components/SemesterTimeline";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { useModules } from "./hooks/useModules";
@@ -34,6 +36,7 @@ type Editing = { mode: "add" } | { mode: "edit"; module: Module } | null;
 function App() {
   const auth = useAuth();
   const { choice, theme, cycle } = useTheme();
+  const [examOffice, setExamOffice] = useExamOffice();
   const store = useModules(auth.status, auth.user);
   const [target, setTarget] = useLocalStorage(TARGET_KEY, 180, parseTarget);
   const [dismissedImports, setDismissedImports] = useLocalStorage(
@@ -145,6 +148,13 @@ function App() {
               />
             </section>
           </>
+        )}
+
+        {store.status === "ready" && (
+          <SemesterTimeline
+            office={examOffice}
+            onOfficeChange={setExamOffice}
+          />
         )}
 
         {store.source === "local" && store.storageProblem && (

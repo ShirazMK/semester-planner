@@ -5,7 +5,9 @@ import {
   describeStatus,
   eventStatus,
   eventsFor,
+  isUrgent,
   nextDeadline,
+  statusPhrase,
   upcomingEvents,
 } from "./deadlines";
 
@@ -144,5 +146,52 @@ describe("TU Braunschweig data", () => {
   it("gives every fee an amount or says it is not announced", () => {
     for (const e of all.filter((e) => e.kind === "fee"))
       expect(e.amount, e.id).not.toBeUndefined();
+  });
+});
+
+describe("isUrgent", () => {
+  const at = (event: TermEvent, today: string) =>
+    isUrgent({ event, status: eventStatus(event, today) });
+
+  it("is urgent within a week of opening or closing", () => {
+    expect(at(period, "2026-12-01")).toBe(false);
+    expect(at(period, "2026-12-10")).toBe(true);
+    expect(at(period, "2026-12-20")).toBe(false);
+    expect(at(period, "2027-01-12")).toBe(true);
+  });
+
+  it("never for things you cannot act on", () => {
+    expect(at({ ...period, kind: "lectures" }, "2026-12-14")).toBe(false);
+  });
+});
+
+describe("describeStatus wording", () => {
+  it("says a break starts, not opens", () => {
+    const lectures = {
+      ...period,
+      kind: "lectures" as const,
+      title: "Christmas break",
+    };
+    expect(
+      describeStatus({
+        event: lectures,
+        status: eventStatus(lectures, "2026-12-10"),
+      }),
+    ).toBe("Christmas break starts in 5 days");
+  });
+});
+
+describe("statusPhrase", () => {
+  it("leaves the title out, for rows that already show it", () => {
+    expect(
+      statusPhrase({ event: fee, status: eventStatus(fee, "2027-01-20") }),
+    ).toBe("is due in 12 days");
+    const lectures = { ...period, kind: "lectures" as const };
+    expect(
+      statusPhrase({
+        event: lectures,
+        status: eventStatus(lectures, "2027-01-14"),
+      }),
+    ).toBe("ends in 1 day");
   });
 });

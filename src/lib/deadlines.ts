@@ -73,23 +73,48 @@ export function nextDeadline(
   );
 }
 
-/** A short sentence, also read out by screen readers. */
-export function describeStatus(item: TimelineItem): string {
+/** What is happening, without the title: "opens tomorrow", "is due in 12 days". */
+export function statusPhrase(item: TimelineItem): string {
   const { event, status } = item;
   const single = event.end === undefined;
+  // You open a registration, but a lecture period or a break just starts
+  const isRegistration = event.kind === "exam-registration";
+  const opens = isRegistration ? "opens" : "starts";
+  const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
   switch (status.state) {
     case "tba":
-      return `${event.title}: not announced yet`;
+      return "not announced yet";
     case "upcoming":
       return status.days === 1
-        ? `${event.title} ${single ? "is due" : "opens"} tomorrow`
-        : `${event.title} ${single ? "is due" : "opens"} in ${status.days} days`;
+        ? `${single ? "is due" : opens} tomorrow`
+        : `${single ? "is due" : opens} in ${status.days} days`;
     case "open":
-      if (single) return `${event.title} is due today`;
-      return status.days === 0
-        ? `${event.title} ends today`
-        : `${event.title} is open, ${status.days} ${status.days === 1 ? "day" : "days"} left`;
+      if (single) return "is due today";
+      if (status.days === 0) return "ends today";
+      return isRegistration
+        ? `is open, ${days(status.days!)} left`
+        : `ends in ${days(status.days!)}`;
     case "past":
-      return `${event.title} is over`;
+      return "is over";
   }
+}
+
+/** A short sentence, also read out by screen readers. */
+export function describeStatus(item: TimelineItem): string {
+  const phrase = statusPhrase(item);
+  return item.status.state === "tba"
+    ? `${item.event.title}: ${phrase}`
+    : `${item.event.title} ${phrase}`;
+}
+
+/** Days before a deadline when it becomes urgent */
+export const URGENT_DAYS = 7;
+
+/** Something to act on that is open now or opens within a week. */
+export function isUrgent(item: TimelineItem): boolean {
+  if (!ACTIONABLE.has(item.event.kind) || item.status.days === null)
+    return false;
+  if (item.status.state === "open")
+    return item.status.days <= URGENT_DAYS || item.event.end === undefined;
+  return item.status.state === "upcoming" && item.status.days <= URGENT_DAYS;
 }
