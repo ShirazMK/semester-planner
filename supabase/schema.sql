@@ -61,3 +61,39 @@ drop trigger if exists modules_touch_updated_at on public.modules;
 create trigger modules_touch_updated_at
   before update on public.modules
   for each row execute function public.touch_updated_at();
+
+-- Checklist: the items a user ticked (semester fee paid, registered for an exam).
+-- Only the id of a ticked item is stored; the items themselves come from the app.
+create table if not exists public.checklist (
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  item_id text not null check (char_length(item_id) between 1 and 200),
+  created_at timestamptz not null default now(),
+  primary key (user_id, item_id)
+);
+
+alter table public.checklist enable row level security;
+
+drop policy if exists "Users read their own checklist" on public.checklist;
+create policy "Users read their own checklist"
+  on public.checklist for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users tick their own checklist" on public.checklist;
+create policy "Users tick their own checklist"
+  on public.checklist for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users change their own checklist" on public.checklist;
+create policy "Users change their own checklist"
+  on public.checklist for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users untick their own checklist" on public.checklist;
+create policy "Users untick their own checklist"
+  on public.checklist for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);

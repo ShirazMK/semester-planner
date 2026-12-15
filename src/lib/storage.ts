@@ -4,6 +4,8 @@ import { isIsoDate } from "./validate";
 export const MODULES_KEY = "semester-planner:modules";
 export const TARGET_KEY = "semester-planner:target";
 export const IMPORT_DISMISSED_KEY = "semester-planner:import-dismissed";
+/** Ids of ticked checklist items */
+export const CHECKLIST_KEY = "semester-planner:checklist";
 
 /** A list of strings, e.g. user ids, or an empty list. */
 export function parseStringList(raw: unknown): string[] {
