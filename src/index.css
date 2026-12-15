@@ -1886,6 +1886,157 @@ button {
   }
 }
 
+/* ---------- Stud.IP changes ---------- */
+
+.studip {
+  margin: 0 0 2.5rem;
+}
+
+/* A small signal lamp: grey off, amber waiting, mint connected */
+.studip__light {
+  flex-shrink: 0;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-top: 0.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 15%, var(--surface));
+}
+
+.studip__light--loading,
+.studip__light--not-connected {
+  background: var(--sun);
+}
+
+.studip__light--loading {
+  animation: lamp 1s ease-in-out infinite alternate;
+}
+
+.studip__light--connected {
+  background: var(--mint);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mint) 35%, transparent);
+}
+
+@keyframes lamp {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.studip__off {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.studip__off p {
+  margin: 0;
+  max-width: 60ch;
+}
+
+.studip__form {
+  display: grid;
+  gap: 0.6rem;
+}
+
+/* The three steps as numbered ink circles */
+.studip__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.studip__steps li {
+  position: relative;
+  padding: 0.55rem 0.75rem 0.55rem 2.6rem;
+  border: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 10px;
+  font-size: 0.88rem;
+  counter-increment: step;
+}
+
+.studip__steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 50%;
+  left: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.studip__label {
+  font-weight: 700;
+}
+
+.studip__row {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.studip__row input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+}
+
+.studip__row input[aria-invalid="true"] {
+  border-color: var(--danger-text);
+}
+
+.studip__privacy {
+  margin: 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--mint);
+  font-size: 0.82rem;
+  color: var(--muted);
+  max-width: 70ch;
+}
+
+.studip__connected {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.studip__state {
+  margin: 0;
+}
+
+.studip__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 520px) {
+  .studip__row {
+    flex-direction: column;
+  }
+}
+
 /* ---------- Semester board ---------- */
 
 .board__header {
