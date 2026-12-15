@@ -33,8 +33,17 @@ Your whole degree is a **wall** of 180 cells (one per ECTS, adjustable), filling
 - [x] Responsive: bricks become full-width cards on phones, with a bar for their share of a semester
 - [x] Light and dark mode that follows your system and remembers your choice, with no white flash on load
 - [x] Accessible: keyboard only works everywhere, skip link, labelled fields, errors linked to their field, focus moved to the first error, WCAG AA contrast, reduced motion respected
-- [x] 69 tests: unit tests for the rules, hook tests, component tests and automated axe accessibility checks
+- [x] The official TU Braunschweig semester deadlines, on a timeline with countdowns and a choice of your exam office
+- [x] A personal checklist for the semester fee and exam registrations
+- [x] The exam registration status on every brick and exam ticket
+- [x] Export exams and deadlines to your calendar, with reminders
+- [x] A documents panel with direct TUconnect links
+- [x] A notice board for important updates
+- [x] Optional Stud.IP sync: paste your Stud.IP calendar link and cancelled sessions, room changes and moved sessions show up as notices
+- [x] 174 tests: unit tests for the rules, hook tests, component tests and automated axe accessibility checks
 - [x] CI on every push and pull request, and automatic deploys to GitHub Pages
+
+A drafted request to GITZ for official Stud.IP and TUconnect access is in [`docs/gitz-request.md`](docs/gitz-request.md).
 
 ## Screenshots
 
