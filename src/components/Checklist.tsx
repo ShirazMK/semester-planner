@@ -97,6 +97,7 @@ export function Checklist({
             <label className="todo__label">
               <input
                 type="checkbox"
+                name={`todo-${item.id}`}
                 className="todo__box"
                 checked={item.state === "done"}
                 onChange={() => onToggle(item)}
