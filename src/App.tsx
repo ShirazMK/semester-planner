@@ -150,6 +150,7 @@ function App() {
         {store.status === "ready" && (
           <>
             <SemesterTimeline
+              modules={modules}
               office={examOffice}
               onOfficeChange={setExamOffice}
             />

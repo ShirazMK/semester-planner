@@ -2359,3 +2359,51 @@ main:focus {
     transition: none !important;
   }
 }
+
+/* ---------- Calendar export ---------- */
+
+.timeline__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.calendar-button .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* A tiny tear-off calendar page showing today's day */
+.calendar-button__icon {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.45rem;
+  padding-top: 0.25rem;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  background: linear-gradient(var(--tomato) 0 0.3rem, transparent 0.3rem);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.calendar-button .button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 720px) {
+  .timeline__tools {
+    width: 100%;
+  }
+
+  .calendar-button,
+  .calendar-button .button {
+    width: 100%;
+    justify-content: center;
+  }
+}

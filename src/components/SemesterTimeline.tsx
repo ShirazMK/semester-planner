@@ -7,6 +7,8 @@ import {
   type ExamOfficeId,
 } from "../data/tuBraunschweig";
 import { useToday } from "../hooks/useToday";
+import type { Module } from "../types";
+import { CalendarButton } from "./CalendarButton";
 import {
   describeStatus,
   isUrgent,
@@ -22,6 +24,8 @@ import {
 } from "../lib/timeline";
 
 interface SemesterTimelineProps {
+  /** For the exams in the calendar export */
+  modules?: Module[];
   office: ExamOfficeId | null;
   onOfficeChange: (office: ExamOfficeId | null) => void;
 }
@@ -56,6 +60,7 @@ const PIN_LABELS: Partial<Record<EventKind, string>> = {
 
 /** The semester as a measuring tape: periods are bars, deadlines are pins, today is a line. */
 export function SemesterTimeline({
+  modules = [],
   office,
   onOfficeChange,
 }: SemesterTimelineProps) {
@@ -89,22 +94,25 @@ export function SemesterTimeline({
           </h2>
           <p className="panel__hint">{term.name} · TU Braunschweig</p>
         </div>
-        <label className="office-picker">
-          <span>Exam office</span>
-          <select
-            value={office ?? ""}
-            onChange={(e) =>
-              onOfficeChange((e.target.value || null) as ExamOfficeId | null)
-            }
-          >
-            <option value="">Choose yours…</option>
-            {Object.entries(EXAM_OFFICES).map(([id, info]) => (
-              <option key={id} value={id}>
-                {info.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="timeline__tools">
+          <label className="office-picker">
+            <span>Exam office</span>
+            <select
+              value={office ?? ""}
+              onChange={(e) =>
+                onOfficeChange((e.target.value || null) as ExamOfficeId | null)
+              }
+            >
+              <option value="">Choose yours…</option>
+              {Object.entries(EXAM_OFFICES).map(([id, info]) => (
+                <option key={id} value={id}>
+                  {info.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <CalendarButton modules={modules} office={office} />
+        </div>
       </div>
 
       {next && (
