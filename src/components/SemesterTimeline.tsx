@@ -98,6 +98,7 @@ export function SemesterTimeline({
           <label className="office-picker">
             <span>Exam office</span>
             <select
+              name="exam-office"
               value={office ?? ""}
               onChange={(e) =>
                 onOfficeChange((e.target.value || null) as ExamOfficeId | null)
