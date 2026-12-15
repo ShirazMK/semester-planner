@@ -8,6 +8,7 @@ export interface ModuleFormValues {
   status: ModuleStatus;
   grade: string;
   examDate: string;
+  registered: boolean;
 }
 
 export const EMPTY_FORM: ModuleFormValues = {
@@ -17,6 +18,7 @@ export const EMPTY_FORM: ModuleFormValues = {
   status: "planned",
   grade: "",
   examDate: "",
+  registered: false,
 };
 
 export function toFormValues(input: ModuleInput): ModuleFormValues {
@@ -27,5 +29,6 @@ export function toFormValues(input: ModuleInput): ModuleFormValues {
     status: input.status,
     grade: input.grade === undefined ? "" : input.grade.toFixed(1),
     examDate: input.examDate ?? "",
+    registered: input.registered === true,
   };
 }

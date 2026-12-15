@@ -199,6 +199,31 @@ export function ModuleForm({
         </Field>
       </div>
 
+      <label
+        className={`switch${values.status === "passed" ? " switch--off" : ""}`}
+      >
+        <input
+          type="checkbox"
+          className="switch__input"
+          checked={values.status !== "passed" && values.registered}
+          onChange={(e) => set("registered", e.target.checked)}
+          disabled={values.status === "passed"}
+          aria-labelledby="module-registered-label"
+          aria-describedby="module-registered-hint"
+        />
+        <span className="switch__track" aria-hidden="true" />
+        <span className="switch__text">
+          <span className="switch__label" id="module-registered-label">
+            Registered for the exam
+          </span>
+          <span className="field__hint" id="module-registered-hint">
+            {values.status === "passed"
+              ? "Passed: nothing left to register"
+              : "Tick it once you have registered in TUconnect"}
+          </span>
+        </span>
+      </label>
+
       <div className="form__actions">
         <button
           type="button"

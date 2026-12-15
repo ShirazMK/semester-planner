@@ -43,3 +43,26 @@ describe("row mapping", () => {
     ).toBeNull();
   });
 });
+
+describe("registration column", () => {
+  it("round-trips a registration", () => {
+    const registered: Module = {
+      ...module,
+      status: "in-progress",
+      grade: undefined,
+      registered: true,
+    };
+    delete registered.grade;
+    expect(moduleToRow(registered).registered).toBe(true);
+    expect(rowToModule(moduleToRow(registered))).toEqual(registered);
+  });
+
+  it("reads databases that do not have the column yet", () => {
+    const { registered: _unused, ...row } = moduleToRow({
+      ...module,
+      status: "in-progress",
+    });
+    void _unused;
+    expect(rowToModule(row)?.registered).toBeUndefined();
+  });
+});

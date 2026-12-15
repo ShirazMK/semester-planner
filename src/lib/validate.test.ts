@@ -91,3 +91,21 @@ describe("validateModule", () => {
     ).toEqual(["name", "ects", "semester"]);
   });
 });
+
+describe("registration status", () => {
+  it("keeps it for modules not passed yet", () => {
+    const result = validateModule({
+      ...valid,
+      status: "in-progress",
+      registered: true,
+    });
+    expect(result.ok && result.value.registered).toBe(true);
+  });
+
+  it("drops it for passed modules and when not ticked", () => {
+    const passed = validateModule({ ...valid, registered: true });
+    expect(passed.ok && "registered" in passed.value).toBe(false);
+    const open = validateModule({ ...valid, status: "planned" });
+    expect(open.ok && "registered" in open.value).toBe(false);
+  });
+});

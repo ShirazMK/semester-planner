@@ -46,6 +46,8 @@ export function parseModules(raw: unknown): Module[] {
       module.grade = m.grade;
     if (typeof m.examDate === "string" && isIsoDate(m.examDate))
       module.examDate = m.examDate;
+    if (m.registered === true && module.status !== "passed")
+      module.registered = true;
     return [module];
   });
 }

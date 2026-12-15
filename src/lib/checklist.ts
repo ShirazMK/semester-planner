@@ -23,7 +23,7 @@ export type ItemState =
   | "unknown";
 
 export interface ChecklistItem {
-  /** Stable id, saved when ticked: the tick stays with the module and the term */
+  /** Stable id: the fee's tick is saved under it, so it stays with its term */
   id: string;
   kind: "fee" | "registration";
   label: string;
@@ -81,6 +81,42 @@ function registrationPeriod(
   );
 }
 
+/** The exam registration of the chosen office, with where it stands today. */
+export function registrationDeadline(
+  terms: Term[],
+  office: ExamOfficeId | null,
+  today: string,
+): TimelineItem | null {
+  const period = registrationPeriod(terms, office, today);
+  return period ? { event: period, status: eventStatus(period, today) } : null;
+}
+
+/** A module that still has an exam to register for. */
+export function needsRegistration(module: Module): boolean {
+  return (
+    module.status === "in-progress" ||
+    (module.status === "planned" && module.examDate !== undefined)
+  );
+}
+
+/** Registration is open, or opens, and closes within a week. */
+export function registrationClosingSoon(
+  deadline: TimelineItem | null,
+): boolean {
+  if (!deadline || deadline.status.days === null) return false;
+  const { state } = deadline.status;
+  if (state !== "open" && state !== "upcoming") return false;
+  const close = deadline.event.end ?? deadline.event.start!;
+  const daysToClose =
+    state === "open"
+      ? deadline.status.days
+      : deadline.status.days +
+        Math.round(
+          (Date.parse(close) - Date.parse(deadline.event.start!)) / 86_400_000,
+        );
+  return daysToClose <= REGISTRATION_WARN_DAYS;
+}
+
 /** Everything to tick off this term, the most pressing first. */
 export function checklistItems(
   terms: Term[],
@@ -108,17 +144,19 @@ export function checklistItems(
   }
 
   const term = currentTerm(terms, null, today)?.term.id ?? "next";
-  const period = registrationPeriod(terms, office, today);
-  const deadline = period
-    ? { event: period, status: eventStatus(period, today) }
-    : null;
+  const deadline = registrationDeadline(terms, office, today);
   for (const module of examModules(modules, today)) {
     const id = `register:${module.id}:${term}`;
     items.push({
       id,
       kind: "registration",
       label: `Register for ${module.name}`,
-      state: stateFor(deadline, done.has(id), REGISTRATION_WARN_DAYS),
+      // The module itself knows whether you registered (shown on its brick too)
+      state: stateFor(
+        deadline,
+        module.registered === true,
+        REGISTRATION_WARN_DAYS,
+      ),
       deadline,
       module,
     });
