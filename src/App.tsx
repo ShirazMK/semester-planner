@@ -18,6 +18,7 @@ import { useTheme } from "./hooks/useTheme";
 import { useExamOffice } from "./hooks/useExamOffice";
 import { SemesterTimeline } from "./components/SemesterTimeline";
 import { Checklist } from "./components/Checklist";
+import { DocumentsPanel } from "./components/DocumentsPanel";
 import type { ChecklistItem } from "./lib/checklist";
 import { useChecklist } from "./hooks/useChecklist";
 import { ThemeToggle } from "./components/ThemeToggle";
@@ -161,6 +162,7 @@ function App() {
               onToggle={toggleChecklistItem}
               error={checklist.error}
             />
+            <DocumentsPanel />
           </>
         )}
 
