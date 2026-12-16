@@ -82,13 +82,16 @@ Deno.serve(async (request) => {
         if (insertError) throw new Error(insertError.message);
         // Also as reminders, pushed by send-reminders where they are turned on (#60)
         const today = berlinNow(new Date()).date;
-        await db.from("reminders").upsert(
+        const { error: reminderError } = await db.from("reminders").upsert(
           changes.map((c) => ({
             user_id: feed.user_id,
             ...studipReminder(c, today),
           })),
           { onConflict: "user_id,id", ignoreDuplicates: true },
         );
+        // The notices are saved; a missing reminder must not mark the feed as broken
+        if (reminderError)
+          console.error(`Reminders not saved: ${reminderError.message}`);
         found += changes.length;
       }
       await db

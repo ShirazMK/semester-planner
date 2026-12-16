@@ -1,0 +1,6 @@
+{
+  // The Edge Functions run on Deno, not Node: let the Deno extension check them,
+  // so the editor understands Deno.serve, npm: imports and .ts imports
+  "deno.enablePaths": ["supabase/functions"],
+  "deno.lint": true
+}
