@@ -18,6 +18,10 @@ create table if not exists public.modules (
 alter table public.modules
   add column if not exists registered boolean not null default false;
 
+-- Added later (#64): days to study before the exam; null means the default of 14
+alter table public.modules
+  add column if not exists study_days smallint check (study_days between 1 and 60);
+
 create index if not exists modules_user_id_idx on public.modules (user_id);
 
 -- Row-level security: every user can only see and change their own modules.

@@ -13,10 +13,12 @@ export interface ModuleRow {
   exam_date: string | null;
   /** Missing on databases set up before this column existed */
   registered?: boolean | null;
+  /** Missing on databases set up before #64 */
+  study_days?: number | null;
 }
 
 const COLUMNS =
-  "id, name, ects, semester, status, grade, exam_date, registered";
+  "id, name, ects, semester, status, grade, exam_date, registered, study_days";
 
 /** Database row → module. Postgres numerics may arrive as strings. */
 export function rowToModule(row: ModuleRow): Module | null {
@@ -30,6 +32,9 @@ export function rowToModule(row: ModuleRow): Module | null {
       ...(row.grade !== null && { grade: Number(row.grade) }),
       ...(row.exam_date !== null && { examDate: row.exam_date }),
       ...(row.registered === true && { registered: true }),
+      ...(typeof row.study_days === "number" && {
+        studyDays: row.study_days,
+      }),
     },
   ]);
   return module ?? null;
@@ -46,6 +51,7 @@ export function moduleToRow(module: Module): ModuleRow {
     grade: module.grade ?? null,
     exam_date: module.examDate ?? null,
     registered: module.registered === true,
+    study_days: module.studyDays ?? null,
   };
 }
 

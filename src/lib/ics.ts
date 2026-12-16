@@ -1,6 +1,7 @@
 import type { ExamOfficeId, Term } from "../data/tuBraunschweig";
 import type { Module } from "../types";
 import { eventsFor } from "./deadlines";
+import { studyPlan } from "./study";
 
 /** One all-day entry in the calendar. */
 export interface CalendarEntry {
@@ -130,6 +131,15 @@ export function calendarEntries(
         ? "You are registered for this exam."
         : "Not registered yet: register in TUconnect before the registration period ends.",
     });
+    // The first study day (#64)
+    const plan = studyPlan(m, today);
+    if (plan && plan.start >= today)
+      entries.push({
+        uid: `study-${m.id}@semester-planner`,
+        date: plan.start,
+        title: `Start studying: ${m.name}`,
+        description: `${plan.total} study days until the exam on ${m.examDate}.`,
+      });
   }
 
   for (const event of eventsFor(terms, office)) {

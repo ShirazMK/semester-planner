@@ -214,7 +214,14 @@ function App() {
                 onTargetChange={setTarget}
                 today={today}
               />
-              <ExamTickets modules={modules} office={examOffice} />
+              <ExamTickets
+                modules={modules}
+                office={examOffice}
+                onStudyDaysChange={(m, studyDays) => {
+                  const { id, ...input } = m;
+                  store.update(id, { ...input, studyDays });
+                }}
+              />
             </div>
             <GradeSimulator modules={modules} />
           </>

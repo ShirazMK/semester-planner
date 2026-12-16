@@ -54,6 +54,13 @@ export function parseModules(raw: unknown): Module[] {
       module.examDate = m.examDate;
     if (m.registered === true && module.status !== "passed")
       module.registered = true;
+    if (
+      typeof m.studyDays === "number" &&
+      Number.isInteger(m.studyDays) &&
+      m.studyDays >= 1 &&
+      m.studyDays <= 60
+    )
+      module.studyDays = m.studyDays;
     return [module];
   });
 }

@@ -2,6 +2,7 @@ import type { ExamOfficeId, Term } from "../data/tuBraunschweig";
 import type { Module } from "../types";
 import { examModules, registrationDeadline } from "./checklist";
 import { eventsFor } from "./deadlines";
+import { studyPlan } from "./study";
 
 /**
  * A reminder the planner can send as a notification. It is worked out in the
@@ -150,6 +151,20 @@ export function plannedReminders(
       body: m.registered
         ? "You are registered. Good luck!"
         : "You are not registered yet: check TUconnect.",
+    });
+  }
+
+  // The first study day of each exam (#64)
+  for (const m of modules) {
+    const plan = studyPlan(m, today);
+    if (!plan || plan.phase !== "before") continue;
+    add({
+      id: `study:${m.id}:${plan.start}`,
+      group: `study:${m.id}`,
+      sendOn: plan.start,
+      until: plan.start,
+      title: `Start studying for ${m.name}`,
+      body: `${plan.total} days until the exam on ${shortDate(m.examDate!)}.`,
     });
   }
 

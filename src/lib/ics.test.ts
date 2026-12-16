@@ -105,6 +105,7 @@ describe("calendarEntries", () => {
     expect(entries.map((e) => e.title)).toEqual([
       "Exam registration opens",
       "Exam registration closes",
+      "Start studying: Databases",
       "Due: Semester fee for summer 2027 (re-registration)",
       "Exam: Databases",
       "Due: Semester fee for winter 2027/28 (re-registration)",

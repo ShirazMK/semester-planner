@@ -2037,6 +2037,61 @@ button {
   }
 }
 
+/* ---------- Study countdown (#64) ---------- */
+
+.ticket__study {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 20%, transparent);
+  font-size: 0.85rem;
+}
+
+.ticket__study-line {
+  font-weight: 700;
+}
+
+.ticket__study--final .ticket__study-line {
+  color: var(--danger-text);
+}
+
+.ticket__study--final .ticket__study-line::before {
+  content: "⚠ ";
+}
+
+.ticket__bar {
+  display: block;
+  height: 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.ticket__bar span {
+  display: block;
+  height: 100%;
+  background: var(--c, var(--mint));
+}
+
+.ticket__study-days {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.ticket__study-days select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  padding: 0.1rem 0.3rem;
+}
+
 /* ---------- Share my wall (#63) ---------- */
 
 .progress__share {
