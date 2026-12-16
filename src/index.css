@@ -2037,6 +2037,111 @@ button {
   }
 }
 
+/* ---------- Grade simulator (#61) ---------- */
+
+.simulator {
+  margin: 0 0 2.5rem;
+}
+
+.simulator__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1.5rem 2.5rem;
+}
+
+.simulator__subtitle {
+  margin: 0 0 0.6rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.simulator__list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.simulator__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px dashed color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+.simulator__list label {
+  font-weight: 600;
+}
+
+.simulator__list small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.simulator select {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 0.3rem 0.5rem;
+  box-shadow: var(--shadow-small);
+}
+
+.simulator__result {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 0.75rem;
+}
+
+.simulator__result > span:last-child {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.simulator__value {
+  font-family: var(--font-mono);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.simulator__change {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.simulator__change--better {
+  color: color-mix(in srgb, var(--mint) 55%, var(--ink));
+}
+
+.simulator__change--worse {
+  color: color-mix(in srgb, var(--tomato) 65%, var(--ink));
+}
+
+.simulator__goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.simulator__answer {
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sun) 25%, var(--surface));
+  max-width: 50ch;
+}
+
 /* ---------- Reminders (#60) ---------- */
 
 .reminders {

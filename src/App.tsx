@@ -25,6 +25,7 @@ import { useToday } from "./hooks/useToday";
 import { gapModules, localNotices, sortNotices } from "./lib/notices";
 import { StudipPanel } from "./components/StudipPanel";
 import { RemindersPanel } from "./components/RemindersPanel";
+import { GradeSimulator } from "./components/GradeSimulator";
 import { useReminders } from "./hooks/useReminders";
 import { isIos, useInstallPrompt } from "./hooks/useInstallPrompt";
 import { vapidPublicKey } from "./lib/remotePush";
@@ -199,6 +200,7 @@ function App() {
               />
               <ExamTickets modules={modules} office={examOffice} />
             </div>
+            <GradeSimulator modules={modules} />
           </>
         )}
 
