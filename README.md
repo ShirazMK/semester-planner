@@ -40,6 +40,7 @@ Your whole degree is a **wall** of 180 cells (one per ECTS, adjustable), filling
 - [x] A documents panel with direct TUconnect links
 - [x] A notice board for important updates
 - [x] Optional Stud.IP sync: paste your Stud.IP calendar link and cancelled sessions, room changes and moved sessions show up as notices
+- [x] Installable app that opens offline, with reminders as notifications: semester fee, exam registration and your exams. With an account they arrive even when the planner is closed
 - [x] 174 tests: unit tests for the rules, hook tests, component tests and automated axe accessibility checks
 - [x] CI on every push and pull request, and automatic deploys to GitHub Pages
 
@@ -105,6 +106,19 @@ How the link is protected:
 - The function only runs with the `CRON_SECRET`, which is kept in Supabase Vault.
 - Removing the link in the planner deletes it and its changes; resetting it in Stud.IP makes the old link useless.
 
+### Reminders while the planner is closed (optional)
+
+Reminders work without any setup while the planner is open. To also send them when it is closed (Web Push, accounts only):
+
+1. Run [`supabase/schema.sql`](supabase/schema.sql) again: it adds `push_subscriptions` and `reminders`.
+2. Create a key pair: `npx web-push generate-vapid-keys`
+3. Deploy the function: `supabase functions deploy send-reminders --no-verify-jwt`
+4. Set its secrets: `supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:…`
+5. Fill in and run [`supabase/send-reminders-schedule.sql`](supabase/send-reminders-schedule.sql) (it reuses the Stud.IP schedule's Vault secrets).
+6. Give the planner the **public** key as `VITE_VAPID_PUBLIC_KEY`, in `.env.local` and as a repository variable.
+
+How it works: the browser works out the reminders from the same data as the checklist and saves them for the account. Every hour, the function sends the ones that are due, from 9:00 Braunschweig time, only the latest one about the same thing, and never the same one twice. Turning reminders off deletes the browser's push address and the reminders not sent yet.
+
 ## Project structure
 
 ```
@@ -115,7 +129,8 @@ src/
   hooks/                  useModules, useLocalStorage, useAuth, useTheme, useToday
   lib/                    validation, statistics, storage parsing, Supabase mapping, sample degree
 supabase/schema.sql       tables, constraints and row-level security
-supabase/functions/       studip-sync Edge Function and the shared Stud.IP feed parser
+supabase/functions/       studip-sync and send-reminders Edge Functions, and their shared code
+public/sw.js              service worker: offline copy and push notifications
 .github/workflows/        CI and GitHub Pages deploy
 assets/                   screenshots
 ```

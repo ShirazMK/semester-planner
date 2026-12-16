@@ -2037,6 +2037,117 @@ button {
   }
 }
 
+/* ---------- Reminders (#60) ---------- */
+
+.reminders {
+  margin: 0 0 2.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.reminders .panel__header {
+  margin-bottom: 0;
+}
+
+.reminders__bell {
+  flex-shrink: 0;
+  font-size: 1.4rem;
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.reminders__bell--on {
+  filter: none;
+  opacity: 1;
+  transform-origin: top center;
+  animation: ring 0.9s ease-in-out 1;
+}
+
+@keyframes ring {
+  20% {
+    transform: rotate(14deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(7deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+
+.reminders__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+}
+
+.reminders__row select {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
+  box-shadow: var(--shadow-small);
+}
+
+.reminders__note {
+  margin: 0;
+  max-width: 65ch;
+}
+
+.reminders__subtitle {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.reminders__next ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.reminders__next li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.45rem 0.7rem;
+  border: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 8px;
+}
+
+.reminders__date {
+  min-width: 6.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.reminders__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.reminders__actions:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reminders__bell--on {
+    animation: none;
+  }
+}
+
 /* ---------- Semester board ---------- */
 
 .board__header {

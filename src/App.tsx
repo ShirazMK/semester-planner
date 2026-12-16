@@ -24,6 +24,10 @@ import { TERMS } from "./data/tuBraunschweig";
 import { useToday } from "./hooks/useToday";
 import { gapModules, localNotices, sortNotices } from "./lib/notices";
 import { StudipPanel } from "./components/StudipPanel";
+import { RemindersPanel } from "./components/RemindersPanel";
+import { useReminders } from "./hooks/useReminders";
+import { isIos, useInstallPrompt } from "./hooks/useInstallPrompt";
+import { vapidPublicKey } from "./lib/remotePush";
 import { useStudip } from "./hooks/useStudip";
 import { studipNotices } from "./lib/studipNotices";
 import { accountsEnabled } from "./lib/supabase";
@@ -79,6 +83,17 @@ function App() {
         ])
       : [];
   const unreadNotices = notices.filter((n) => !seen.has(n.id));
+  const reminders = useReminders({
+    terms: TERMS,
+    modules,
+    office: examOffice,
+    done: checklist.done,
+    ready: store.status === "ready",
+    today,
+    authStatus: auth.status,
+    user: auth.user,
+  });
+  const install = useInstallPrompt();
 
   const offerImport =
     store.source === "account" &&
@@ -200,6 +215,15 @@ function App() {
               done={checklist.done}
               onToggle={toggleChecklistItem}
               error={checklist.error}
+            />
+            <RemindersPanel
+              reminders={reminders}
+              install={install}
+              ios={isIos()}
+              pushConfigured={accountsEnabled && vapidPublicKey !== null}
+              signedIn={auth.status === "signed-in"}
+              onLogIn={() => setAccountOpen(true)}
+              today={today}
             />
             <DocumentsPanel />
             <StudipPanel

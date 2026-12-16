@@ -14,19 +14,10 @@ import {
   trimSnapshot,
   type Snapshot,
 } from "../_shared/studip.ts";
+import { berlinNow, safeEqual, studipReminder } from "../_shared/reminders.ts";
 
 const MAX_BYTES = 2_000_000;
 const TIMEOUT_MS = 15_000;
-
-/** Compares secrets without leaking how much of them matched. */
-function safeEqual(a: string, b: string): boolean {
-  const x = new TextEncoder().encode(a);
-  const y = new TextEncoder().encode(b);
-  let diff = x.length ^ y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++)
-    diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
-  return diff === 0;
-}
 
 async function fetchFeed(url: string): Promise<string> {
   // Checked again here: the database already only accepts Stud.IP links
@@ -89,6 +80,15 @@ Deno.serve(async (request) => {
           { onConflict: "user_id,id", ignoreDuplicates: true },
         );
         if (insertError) throw new Error(insertError.message);
+        // Also as reminders, pushed by send-reminders where they are turned on (#60)
+        const today = berlinNow(new Date()).date;
+        await db.from("reminders").upsert(
+          changes.map((c) => ({
+            user_id: feed.user_id,
+            ...studipReminder(c, today),
+          })),
+          { onConflict: "user_id,id", ignoreDuplicates: true },
+        );
         found += changes.length;
       }
       await db

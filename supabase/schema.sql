@@ -203,3 +203,96 @@ create policy "Users clear their own Stud.IP changes"
   on public.studip_changes for delete
   to authenticated
   using ((select auth.uid()) = user_id);
+
+-- ---------------------------------------------------------------------------
+-- Reminders (#60)
+-- The browser works out the reminders (fee, exam registration, exams) and
+-- hands them over; the send-reminders Edge Function sends the due ones as
+-- Web Push to the browsers the user turned reminders on in.
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.push_subscriptions (
+  endpoint text primary key check (endpoint ~ '^https://' and char_length(endpoint) <= 1000),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  p256dh text not null check (char_length(p256dh) <= 200),
+  auth text not null check (char_length(auth) <= 100),
+  created_at timestamptz not null default now()
+);
+
+alter table public.push_subscriptions enable row level security;
+
+revoke all on public.push_subscriptions from anon, authenticated;
+grant select (endpoint, created_at), delete on public.push_subscriptions to authenticated;
+grant insert (endpoint, p256dh, auth), update (p256dh, auth) on public.push_subscriptions to authenticated;
+
+drop policy if exists "Users see their own push subscriptions" on public.push_subscriptions;
+create policy "Users see their own push subscriptions"
+  on public.push_subscriptions for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users add their own push subscriptions" on public.push_subscriptions;
+create policy "Users add their own push subscriptions"
+  on public.push_subscriptions for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users renew their own push subscriptions" on public.push_subscriptions;
+create policy "Users renew their own push subscriptions"
+  on public.push_subscriptions for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users remove their own push subscriptions" on public.push_subscriptions;
+create policy "Users remove their own push subscriptions"
+  on public.push_subscriptions for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+create table if not exists public.reminders (
+  id text not null check (char_length(id) <= 200),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  group_key text not null check (char_length(group_key) <= 200),
+  send_on date not null,
+  until_on date not null,
+  title text not null check (char_length(title) <= 200),
+  body text not null check (char_length(body) <= 500),
+  -- Set by the Edge Function only: the browser cannot write it
+  sent_at timestamptz,
+  primary key (user_id, id)
+);
+
+create index if not exists reminders_due on public.reminders (send_on) where sent_at is null;
+
+alter table public.reminders enable row level security;
+
+revoke all on public.reminders from anon, authenticated;
+grant select, delete on public.reminders to authenticated;
+grant insert (id, group_key, send_on, until_on, title, body) on public.reminders to authenticated;
+grant update (group_key, send_on, until_on, title, body) on public.reminders to authenticated;
+
+drop policy if exists "Users read their own reminders" on public.reminders;
+create policy "Users read their own reminders"
+  on public.reminders for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users plan their own reminders" on public.reminders;
+create policy "Users plan their own reminders"
+  on public.reminders for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users update their own reminders" on public.reminders;
+create policy "Users update their own reminders"
+  on public.reminders for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users remove their own reminders" on public.reminders;
+create policy "Users remove their own reminders"
+  on public.reminders for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
