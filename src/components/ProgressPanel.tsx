@@ -2,11 +2,13 @@ import { useId, useState, type CSSProperties } from "react";
 import { brickColor } from "../lib/colors";
 import { degreeProgress, wallCells, weightedAverage } from "../lib/stats";
 import type { Module } from "../types";
+import { ShareWall } from "./ShareWall";
 
 interface ProgressPanelProps {
   modules: Module[];
   target: number;
   onTargetChange: (target: number) => void;
+  today: string;
 }
 
 const formatNumber = (n: number) =>
@@ -17,6 +19,7 @@ export function ProgressPanel({
   modules,
   target,
   onTargetChange,
+  today,
 }: ProgressPanelProps) {
   const progress = degreeProgress(modules, target);
   const average = weightedAverage(modules);
@@ -112,6 +115,9 @@ export function ProgressPanel({
           <span className="wall__cell" /> Still open · 1 cell = 1 ECTS
         </li>
       </ul>
+      <div className="progress__share">
+        <ShareWall modules={modules} target={target} today={today} />
+      </div>
       <p className="panel__hint">
         The average is weighted by ECTS over passed modules with a grade. Your
         exam office may count it differently.

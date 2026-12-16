@@ -2037,6 +2037,53 @@ button {
   }
 }
 
+/* ---------- Share my wall (#63) ---------- */
+
+.progress__share {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+
+.dialog--share {
+  width: min(44rem, calc(100vw - 2rem));
+}
+
+.share__preview {
+  display: grid;
+  place-items: center;
+  min-height: 8rem;
+  margin-bottom: 1rem;
+  border: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 10px;
+  padding: 0.5rem;
+  background: var(--paper);
+}
+
+.share__preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.share__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.share__option input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--ink);
+}
+
+a.button {
+  text-decoration: none;
+}
+
 /* ---------- Moving bricks (#62) ---------- */
 
 .brick[draggable="true"] {

@@ -212,6 +212,7 @@ function App() {
                 modules={modules}
                 target={target}
                 onTargetChange={setTarget}
+                today={today}
               />
               <ExamTickets modules={modules} office={examOffice} />
             </div>
