@@ -37,7 +37,7 @@ Your whole degree is a **wall** of 180 cells (one per ECTS, adjustable), filling
 - [x] A personal checklist for the semester fee and exam registrations
 - [x] The exam registration status on every brick and exam ticket
 - [x] Export exams and deadlines to your calendar, with reminders
-- [x] A documents panel with direct TUconnect links
+- [x] A documents panel: where each certificate is in TUconnect (Leistungen or Studienservice) and the clicks from the start page
 - [x] A notice board for important updates
 - [x] Optional Stud.IP sync: paste your Stud.IP calendar link and cancelled sessions, room changes and moved sessions show up as notices
 - [x] Installable app that opens offline, with reminders as notifications: semester fee, exam registration and your exams. With an account they arrive even when the planner is closed
@@ -45,7 +45,7 @@ Your whole degree is a **wall** of 180 cells (one per ECTS, adjustable), filling
 - [x] Drag bricks between semesters (or Alt + ↑/↓), and "Balance my plan" to spread planned modules to about 30 ECTS per semester
 - [x] Share a picture of your degree wall, with no module names and the grade only if you choose
 - [x] Study countdown on each exam ticket: when to start, which study day it is, and a "Start studying" event in the calendar export
-- [x] 228 tests: unit tests for the rules, hook tests, component tests and automated axe accessibility checks
+- [x] 229 tests: unit tests for the rules, hook tests, component tests and automated axe accessibility checks
 - [x] CI on every push and pull request, and automatic deploys to GitHub Pages
 
 A drafted request to GITZ for official Stud.IP and TUconnect access is in [`docs/gitz-request.md`](docs/gitz-request.md).

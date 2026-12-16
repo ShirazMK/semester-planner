@@ -1396,12 +1396,33 @@ button {
   overflow: hidden;
 }
 
-.slip--grades {
+.slip--leistungen {
   --c: var(--mint);
 }
 
-.slip--deregistration {
-  --c: var(--lilac);
+.documents__how {
+  margin: -0.25rem 0 1rem;
+  max-width: 70ch;
+}
+
+.slip__docs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.slip__docs li {
+  display: grid;
+  gap: 0.05rem;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--c);
+  font-size: 0.88rem;
+}
+
+.slip__docs span {
+  color: var(--muted);
 }
 
 /* The coloured stub with a little document drawn on it */

@@ -1,6 +1,9 @@
-import { DOCUMENTS, TUCONNECT_URL } from "../data/documents";
+import { TUCONNECT_PAGES, TUCONNECT_URL } from "../data/documents";
 
-/** Document "slips" that send you to TUconnect, where you download them yourself. */
+/**
+ * Where to download documents in TUconnect: one card per TUconnect page,
+ * with the clicks from the start page (#65).
+ */
 export function DocumentsPanel() {
   return (
     <section className="panel documents" aria-labelledby="documents-title">
@@ -15,9 +18,15 @@ export function DocumentsPanel() {
         </div>
       </div>
 
+      <p className="documents__how">
+        TUconnect cannot be opened at a specific page from outside: after you
+        log in it always starts on its start page. From there, it is one click
+        on a Quicklink.
+      </p>
+
       <ul className="slips">
-        {DOCUMENTS.map((doc) => (
-          <li key={doc.id} className={`slip slip--${doc.id}`}>
+        {TUCONNECT_PAGES.map((page) => (
+          <li key={page.id} className={`slip slip--${page.id}`}>
             <div className="slip__sheet" aria-hidden="true">
               <span />
               <span />
@@ -25,31 +34,46 @@ export function DocumentsPanel() {
             </div>
             <div className="slip__body">
               <h3 className="slip__title">
-                {doc.title}
-                <span className="slip__german" lang="de">
-                  {doc.german}
-                </span>
+                <span lang="de">{page.name}</span>
+                <span className="slip__german">{page.english}</span>
               </h3>
-              <p className="slip__purpose">{doc.purpose}</p>
-              {doc.path ? (
-                <p className="slip__path">
-                  <span className="visually-hidden">In TUconnect: </span>
-                  {doc.path.map((step, i) => (
-                    <span key={step} className="slip__step">
-                      {i > 0 && (
-                        <span aria-hidden="true" className="slip__arrow">
-                          →
-                        </span>
-                      )}
-                      {i > 0 && (
-                        <span className="visually-hidden">, then </span>
-                      )}
-                      {step}
+              <p className="slip__path" lang="de">
+                <span className="visually-hidden" lang="en">
+                  In TUconnect:{" "}
+                </span>
+                {page.path.map((step, i) => (
+                  <span key={step} className="slip__step">
+                    {i > 0 && (
+                      <span aria-hidden="true" className="slip__arrow">
+                        →
+                      </span>
+                    )}
+                    {i > 0 && (
+                      <span className="visually-hidden" lang="en">
+                        , then{" "}
+                      </span>
+                    )}
+                    {step}
+                  </span>
+                ))}
+              </p>
+              <ul className="slip__docs">
+                {page.documents.map((doc) => (
+                  <li key={doc.german}>
+                    <strong lang="de">{doc.german}</strong>
+                    <span>
+                      {doc.english}: {doc.purpose}
                     </span>
-                  ))}
+                  </li>
+                ))}
+              </ul>
+              {page.note && <p className="slip__note">{page.note}</p>}
+              {page.checked === "source" && (
+                <p className="slip__note">
+                  From TU’s instructions: the labels on your screen may differ
+                  slightly.
                 </p>
-              ) : null}
-              {doc.note && <p className="slip__note">{doc.note}</p>}
+              )}
               <div className="slip__links">
                 <a
                   className="button button--ghost slip__open"
@@ -57,22 +81,28 @@ export function DocumentsPanel() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Open TUconnect
+                  Open TUconnect start page
                   <span aria-hidden="true"> ↗</span>
                   <span className="visually-hidden">
                     {" "}
-                    for your {doc.title.toLowerCase()} (opens in a new tab)
+                    then click {page.name} (opens in a new tab)
                   </span>
                 </a>
-                <a
-                  className="slip__source"
-                  href={doc.source.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Source: {doc.source.label}
-                  <span className="visually-hidden"> (opens in a new tab)</span>
-                </a>
+                {page.sources.map((source) => (
+                  <a
+                    key={source.url}
+                    className="slip__source"
+                    href={source.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Source: {source.label}
+                    <span className="visually-hidden">
+                      {" "}
+                      (opens in a new tab)
+                    </span>
+                  </a>
+                ))}
               </div>
             </div>
           </li>

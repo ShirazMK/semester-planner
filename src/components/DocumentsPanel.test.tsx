@@ -4,27 +4,42 @@ import { describe, expect, it } from "vitest";
 import { DocumentsPanel } from "./DocumentsPanel";
 
 describe("DocumentsPanel", () => {
-  it("sends every document to TUconnect and names it for screen readers", () => {
+  it("has one card per TUconnect page, each opening the start page", () => {
     render(<DocumentsPanel />);
-    const open = screen.getAllByRole("link", { name: /^Open TUconnect/ });
-    expect(open).toHaveLength(3);
+    const open = screen.getAllByRole("link", {
+      name: /^Open TUconnect start page/,
+    });
+    expect(open).toHaveLength(2);
     for (const link of open)
       expect(link).toHaveAttribute(
         "href",
         "https://connect.tu-braunschweig.de/",
       );
     expect(
-      screen.getByRole("link", {
-        name: /for your certificate of enrolment \(opens in a new tab\)/,
-      }),
+      screen.getByRole("link", { name: /then click Leistungen/ }),
     ).toBeInTheDocument();
   });
 
-  it("reads the menu path as steps", () => {
+  it("says plainly that TUconnect always starts on its start page", () => {
+    render(<DocumentsPanel />);
+    expect(
+      screen.getByText(/always starts on its start page/),
+    ).toBeInTheDocument();
+  });
+
+  it("reads the clicks as steps, and lists the documents on each page", () => {
     render(<DocumentsPanel />);
     expect(
       screen.getAllByText(/In TUconnect:/)[0].parentElement,
-    ).toHaveTextContent("In TUconnect: My studies→, then Student services");
+    ).toHaveTextContent(
+      "In TUconnect: Startseite→, then Quicklinks: Leistungen→, then Bescheinigungen",
+    );
+    expect(
+      screen.getByText("Notenspiegel (Bestandene Module | Englisch)"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Immatrikulationsbescheinigung"),
+    ).toBeInTheDocument();
   });
 
   it("has no axe violations", async () => {
