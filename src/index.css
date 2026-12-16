@@ -1396,12 +1396,33 @@ button {
   overflow: hidden;
 }
 
-.slip--grades {
+.slip--leistungen {
   --c: var(--mint);
 }
 
-.slip--deregistration {
-  --c: var(--lilac);
+.documents__how {
+  margin: -0.25rem 0 1rem;
+  max-width: 70ch;
+}
+
+.slip__docs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.slip__docs li {
+  display: grid;
+  gap: 0.05rem;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--c);
+  font-size: 0.88rem;
+}
+
+.slip__docs span {
+  color: var(--muted);
 }
 
 /* The coloured stub with a little document drawn on it */
@@ -2034,6 +2055,383 @@ button {
 @media (max-width: 520px) {
   .studip__row {
     flex-direction: column;
+  }
+}
+
+/* ---------- Study countdown (#64) ---------- */
+
+.ticket__study {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 20%, transparent);
+  font-size: 0.85rem;
+}
+
+.ticket__study-line {
+  font-weight: 700;
+}
+
+.ticket__study--final .ticket__study-line {
+  color: var(--danger-text);
+}
+
+.ticket__study--final .ticket__study-line::before {
+  content: "⚠ ";
+}
+
+.ticket__bar {
+  display: block;
+  height: 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.ticket__bar span {
+  display: block;
+  height: 100%;
+  background: var(--c, var(--mint));
+}
+
+.ticket__study-days {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.ticket__study-days select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  padding: 0.1rem 0.3rem;
+}
+
+/* ---------- Share my wall (#63) ---------- */
+
+.progress__share {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+
+.dialog--share {
+  width: min(44rem, calc(100vw - 2rem));
+}
+
+.share__preview {
+  display: grid;
+  place-items: center;
+  min-height: 8rem;
+  margin-bottom: 1rem;
+  border: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 10px;
+  padding: 0.5rem;
+  background: var(--paper);
+}
+
+.share__preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.share__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.share__option input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--ink);
+}
+
+a.button {
+  text-decoration: none;
+}
+
+/* ---------- Moving bricks (#62) ---------- */
+
+.brick[draggable="true"] {
+  cursor: grab;
+}
+
+.semesters--dragging .semester {
+  outline: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+  outline-offset: 3px;
+}
+
+.semester--over {
+  background: color-mix(in srgb, var(--sun) 22%, var(--surface));
+  outline: 3px solid var(--ink) !important;
+}
+
+.semester--new {
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
+}
+
+.semester__drop {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.board__hint {
+  margin: -0.5rem 0 1.25rem;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sun) 25%, var(--surface));
+  max-width: 75ch;
+}
+
+.balance__moves {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.balance__moves li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0.7rem;
+  border: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 8px;
+}
+
+.balance__after {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Grade simulator (#61) ---------- */
+
+.simulator {
+  margin: 0 0 2.5rem;
+}
+
+.simulator__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1.5rem 2.5rem;
+}
+
+.simulator__subtitle {
+  margin: 0 0 0.6rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.simulator__list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.simulator__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px dashed color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+.simulator__list label {
+  font-weight: 600;
+}
+
+.simulator__list small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.simulator select {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 0.3rem 0.5rem;
+  box-shadow: var(--shadow-small);
+}
+
+.simulator__result {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 0 0.75rem;
+}
+
+.simulator__result > span:last-child {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.simulator__value {
+  font-family: var(--font-mono);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.simulator__change {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.simulator__change--better {
+  color: color-mix(in srgb, var(--mint) 55%, var(--ink));
+}
+
+.simulator__change--worse {
+  color: color-mix(in srgb, var(--tomato) 65%, var(--ink));
+}
+
+.simulator__goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.simulator__answer {
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sun) 25%, var(--surface));
+  max-width: 50ch;
+}
+
+/* ---------- Reminders (#60) ---------- */
+
+.reminders {
+  margin: 0 0 2.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.reminders .panel__header {
+  margin-bottom: 0;
+}
+
+.reminders__bell {
+  flex-shrink: 0;
+  font-size: 1.4rem;
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.reminders__bell--on {
+  filter: none;
+  opacity: 1;
+  transform-origin: top center;
+  animation: ring 0.9s ease-in-out 1;
+}
+
+@keyframes ring {
+  20% {
+    transform: rotate(14deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(7deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+
+.reminders__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+}
+
+.reminders__row select {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
+  box-shadow: var(--shadow-small);
+}
+
+.reminders__note {
+  margin: 0;
+  max-width: 65ch;
+}
+
+.reminders__subtitle {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.reminders__next ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.reminders__next li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.45rem 0.7rem;
+  border: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 8px;
+}
+
+.reminders__date {
+  min-width: 6.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.reminders__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.reminders__actions:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reminders__bell--on {
+    animation: none;
   }
 }
 

@@ -7,6 +7,12 @@ import {
   registrationDeadline,
 } from "../lib/checklist";
 import { upcomingExams } from "../lib/stats";
+import {
+  STUDY_DAY_CHOICES,
+  studyDays,
+  studyLine,
+  studyPlan,
+} from "../lib/study";
 import type { Module } from "../types";
 
 interface ExamTicketsProps {
@@ -15,6 +21,8 @@ interface ExamTicketsProps {
   limit?: number;
   /** For the registration deadline; unknown without it */
   office?: ExamOfficeId | null;
+  /** Changes how many days to study for an exam (#64) */
+  onStudyDaysChange?: (module: Module, days: number) => void;
 }
 
 const shortDate = new Intl.DateTimeFormat(undefined, {
@@ -41,6 +49,7 @@ export function ExamTickets({
   modules,
   limit = 5,
   office = null,
+  onStudyDaysChange,
 }: ExamTicketsProps) {
   const today = useToday();
   const deadline = registrationDeadline(TERMS, office, today);
@@ -80,6 +89,13 @@ export function ExamTickets({
               new Date(`${module.examDate}T00:00:00`),
             );
             const urgent = !module.registered && closingSoon;
+            const plan = studyPlan(module, today);
+            const study = plan
+              ? studyLine(
+                  plan,
+                  shortDate.format(new Date(`${plan.start}T00:00:00Z`)),
+                )
+              : null;
             const registration = module.registered
               ? "Registered"
               : urgent
@@ -97,7 +113,7 @@ export function ExamTickets({
               >
                 <article
                   className="ticket"
-                  aria-label={`${module.name}: ${daysLeft === 0 ? "today" : `in ${daysLeft} ${unit}`}, ${date}. ${registration}.`}
+                  aria-label={`${module.name}: ${daysLeft === 0 ? "today" : `in ${daysLeft} ${unit}`}, ${date}. ${registration}.${study ? ` ${study}.` : ""}`}
                 >
                   <div className="ticket__days" aria-hidden="true">
                     <span className="ticket__number">{number}</span>
@@ -116,6 +132,52 @@ export function ExamTickets({
                       {module.registered && "✓ "}
                       {registration}
                     </span>
+                    {plan && study && (
+                      <div
+                        className={`ticket__study ticket__study--${plan.finalStretch ? "final" : plan.phase}`}
+                      >
+                        <span className="ticket__study-line">{study}</span>
+                        {plan.phase !== "before" && (
+                          <span
+                            className="ticket__bar"
+                            role="progressbar"
+                            aria-label={`${module.name} study days`}
+                            aria-valuemin={0}
+                            aria-valuemax={plan.total}
+                            aria-valuenow={Math.max(0, plan.day - 1)}
+                          >
+                            <span
+                              style={{
+                                width: `${Math.round(plan.progress * 100)}%`,
+                              }}
+                            />
+                          </span>
+                        )}
+                        {onStudyDaysChange && (
+                          <label className="ticket__study-days">
+                            Study
+                            <select
+                              id={`study-days-${module.id}`}
+                              name={`study-days-${module.id}`}
+                              aria-label={`Days to study for ${module.name}`}
+                              value={studyDays(module)}
+                              onChange={(e) =>
+                                onStudyDaysChange(
+                                  module,
+                                  Number(e.target.value),
+                                )
+                              }
+                            >
+                              {STUDY_DAY_CHOICES.map((d) => (
+                                <option key={d} value={d}>
+                                  {d} days
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </article>
               </li>

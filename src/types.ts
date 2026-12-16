@@ -28,6 +28,8 @@ export interface Module {
   examDate?: string;
   /** Registered for the exam in TUconnect. Only for modules not passed yet. */
   registered?: boolean;
+  /** Days to study before the exam, 1 to 60; 14 when not set (#64) */
+  studyDays?: number;
 }
 
 /** A module before it has an id, e.g. the result of the form. */

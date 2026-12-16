@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Module } from "../types";
 import { ExamTickets } from "./ExamTickets";
@@ -34,7 +34,7 @@ describe("ExamTickets registration", () => {
     expect(os).toHaveAccessibleName(/Register by/);
     expect(os.closest("li")).toHaveClass("ticket-wrap--urgent");
     const db = screen.getByRole("article", { name: /^Databases/ });
-    expect(db).toHaveAccessibleName(/Registered\.$/);
+    expect(db).toHaveAccessibleName(/Registered\. (Study day|Start studying)/);
     expect(db.closest("li")).not.toHaveClass("ticket-wrap--urgent");
   });
 
@@ -45,11 +45,42 @@ describe("ExamTickets registration", () => {
     );
     expect(
       screen.getByRole("article", { name: /^Operating Systems/ }),
-    ).toHaveAccessibleName(/Not registered yet\.$/);
+    ).toHaveAccessibleName(/Not registered yet\. Start studying/);
     unmount();
 
     vi.setSystemTime(new Date("2027-01-12T10:00:00"));
     render(<ExamTickets modules={modules} />);
     expect(document.querySelector(".ticket-wrap--urgent")).toBeNull();
+  });
+});
+
+describe("ExamTickets study countdown", () => {
+  beforeEach(() => vi.useFakeTimers({ toFake: ["Date"] }));
+  afterEach(() => vi.useRealTimers());
+
+  it("shows the study day with a progress bar and lets you change the days", () => {
+    vi.setSystemTime(new Date("2027-02-12T10:00:00"));
+    const changes: [string, number][] = [];
+    render(
+      <ExamTickets
+        modules={modules}
+        onStudyDaysChange={(m, d) => changes.push([m.id, d])}
+      />,
+    );
+    const os = screen.getByRole("article", { name: /^Operating Systems/ });
+    expect(os).toHaveTextContent("Study day 7 of 14");
+    expect(
+      screen.getByRole("progressbar", { name: "Operating Systems study days" }),
+    ).toHaveAttribute("aria-valuenow", "6");
+    fireEvent.change(
+      screen.getByRole("combobox", {
+        name: "Days to study for Operating Systems",
+      }),
+      { target: { value: "21" } },
+    );
+    expect(changes.at(-1)).toEqual([
+      modules.find((m) => m.name === "Operating Systems")!.id,
+      21,
+    ]);
   });
 });

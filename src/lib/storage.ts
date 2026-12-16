@@ -8,6 +8,10 @@ export const IMPORT_DISMISSED_KEY = "semester-planner:import-dismissed";
 export const CHECKLIST_KEY = "semester-planner:checklist";
 /** Ids of notices filed away with "Got it" */
 export const NOTICES_SEEN_KEY = "semester-planner:notices-seen";
+/** Reminder settings (#60) */
+export const REMINDERS_KEY = "semester-planner:reminders";
+/** Ids of reminders already shown in this browser */
+export const REMINDERS_SENT_KEY = "semester-planner:reminders-sent";
 
 /** A list of strings, e.g. user ids, or an empty list. */
 export function parseStringList(raw: unknown): string[] {
@@ -50,6 +54,13 @@ export function parseModules(raw: unknown): Module[] {
       module.examDate = m.examDate;
     if (m.registered === true && module.status !== "passed")
       module.registered = true;
+    if (
+      typeof m.studyDays === "number" &&
+      Number.isInteger(m.studyDays) &&
+      m.studyDays >= 1 &&
+      m.studyDays <= 60
+    )
+      module.studyDays = m.studyDays;
     return [module];
   });
 }

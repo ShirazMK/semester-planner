@@ -24,6 +24,13 @@ import { TERMS } from "./data/tuBraunschweig";
 import { useToday } from "./hooks/useToday";
 import { gapModules, localNotices, sortNotices } from "./lib/notices";
 import { StudipPanel } from "./components/StudipPanel";
+import { RemindersPanel } from "./components/RemindersPanel";
+import { GradeSimulator } from "./components/GradeSimulator";
+import { BalanceDialog } from "./components/BalanceDialog";
+import { balancePlan, studyPeriodHint } from "./lib/planner";
+import { useReminders } from "./hooks/useReminders";
+import { isIos, useInstallPrompt } from "./hooks/useInstallPrompt";
+import { vapidPublicKey } from "./lib/remotePush";
 import { useStudip } from "./hooks/useStudip";
 import { studipNotices } from "./lib/studipNotices";
 import { accountsEnabled } from "./lib/supabase";
@@ -62,6 +69,7 @@ function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Module | null>(null);
+  const [balancing, setBalancing] = useState(false);
   const { modules } = store;
   const today = useToday();
   const [seenNotices, setSeenNotices] = useLocalStorage(
@@ -79,6 +87,17 @@ function App() {
         ])
       : [];
   const unreadNotices = notices.filter((n) => !seen.has(n.id));
+  const reminders = useReminders({
+    terms: TERMS,
+    modules,
+    office: examOffice,
+    done: checklist.done,
+    ready: store.status === "ready",
+    today,
+    authStatus: auth.status,
+    user: auth.user,
+  });
+  const install = useInstallPrompt();
 
   const offerImport =
     store.source === "account" &&
@@ -97,6 +116,18 @@ function App() {
     else store.add(input);
     setEditing(null);
   }
+
+  function moveModule(module: Module, semester: number) {
+    const { id, ...input } = module;
+    store.update(id, { ...input, semester });
+  }
+
+  const moves = balancing ? balancePlan(modules) : [];
+  function applyBalance() {
+    moves.forEach((m) => moveModule(m.module, m.to));
+    setBalancing(false);
+  }
+  const periodHint = studyPeriodHint(modules, target);
 
   function confirmDelete() {
     if (deleting) store.remove(deleting.id);
@@ -181,9 +212,18 @@ function App() {
                 modules={modules}
                 target={target}
                 onTargetChange={setTarget}
+                today={today}
               />
-              <ExamTickets modules={modules} office={examOffice} />
+              <ExamTickets
+                modules={modules}
+                office={examOffice}
+                onStudyDaysChange={(m, studyDays) => {
+                  const { id, ...input } = m;
+                  store.update(id, { ...input, studyDays });
+                }}
+              />
             </div>
+            <GradeSimulator modules={modules} />
           </>
         )}
 
@@ -201,6 +241,15 @@ function App() {
               onToggle={toggleChecklistItem}
               error={checklist.error}
             />
+            <RemindersPanel
+              reminders={reminders}
+              install={install}
+              ios={isIos()}
+              pushConfigured={accountsEnabled && vapidPublicKey !== null}
+              signedIn={auth.status === "signed-in"}
+              onLogIn={() => setAccountOpen(true)}
+              today={today}
+            />
             <DocumentsPanel />
             <StudipPanel
               studip={studip}
@@ -217,14 +266,28 @@ function App() {
                 <div>
                   <h2 id="board-title">Your semesters</h2>
                   <p>
-                    Click a brick to edit it. A full semester is about 30 ECTS.
+                    Click a brick to edit it. Drag it to another semester, or
+                    press Alt + ↑/↓ on it. A full semester is about 30 ECTS.
                   </p>
                 </div>
+                <button
+                  type="button"
+                  className="button button--ghost"
+                  onClick={() => setBalancing(true)}
+                >
+                  ⚖ Balance my plan
+                </button>
               </div>
+              {periodHint && (
+                <p className="board__hint" role="note">
+                  {periodHint}
+                </p>
+              )}
               <SemesterBoard
                 modules={modules}
                 onEdit={(m) => setEditing({ mode: "edit", module: m })}
                 onDelete={setDeleting}
+                onMove={moveModule}
                 gaps={gapModules(notices, seen)}
               />
             </section>
@@ -283,6 +346,14 @@ function App() {
           />
         )}
       </Dialog>
+
+      <BalanceDialog
+        open={balancing}
+        modules={modules}
+        moves={moves}
+        onApply={applyBalance}
+        onCancel={() => setBalancing(false)}
+      />
 
       <AccountDialog
         open={accountOpen}
