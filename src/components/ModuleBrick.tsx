@@ -6,6 +6,10 @@ interface ModuleBrickProps {
   module: Module;
   onEdit: (module: Module) => void;
   onDelete: (module: Module) => void;
+  /** Move to another semester: by dragging, or Alt + ↑/↓ (#62) */
+  onMove?: (module: Module, semester: number) => void;
+  onDragStart?: (module: Module) => void;
+  onDragEnd?: () => void;
   /** A cancelled session nobody has looked at yet: a missing brick */
   gap?: boolean;
 }
@@ -20,6 +24,9 @@ export function ModuleBrick({
   module,
   onEdit,
   onDelete,
+  onMove,
+  onDragStart,
+  onDragEnd,
   gap = false,
 }: ModuleBrickProps) {
   const color = brickColor(module.name);
@@ -43,11 +50,28 @@ export function ModuleBrick({
     <li
       className={`brick brick--${module.status} brick--${color}${gap ? " brick--gap" : ""}`}
       style={{ ["--span" as string]: Math.max(1, Math.round(module.ects)) }}
+      draggable={onMove !== undefined}
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", module.id);
+        e.dataTransfer.effectAllowed = "move";
+        onDragStart?.(module);
+      }}
+      onDragEnd={onDragEnd}
     >
       <button
         type="button"
         className="brick__main"
+        data-brick={module.id}
         onClick={() => onEdit(module)}
+        onKeyDown={(e) => {
+          if (!onMove || !e.altKey) return;
+          const step = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
+          const to = module.semester + step;
+          if (step === 0 || to < 1 || to > 12) return;
+          e.preventDefault();
+          onMove(module, to);
+        }}
+        aria-keyshortcuts={onMove ? "Alt+ArrowUp Alt+ArrowDown" : undefined}
         aria-label={`Edit ${module.name} (${details})`}
         title={module.name}
       >

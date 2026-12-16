@@ -2037,6 +2037,65 @@ button {
   }
 }
 
+/* ---------- Moving bricks (#62) ---------- */
+
+.brick[draggable="true"] {
+  cursor: grab;
+}
+
+.semesters--dragging .semester {
+  outline: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+  outline-offset: 3px;
+}
+
+.semester--over {
+  background: color-mix(in srgb, var(--sun) 22%, var(--surface));
+  outline: 3px solid var(--ink) !important;
+}
+
+.semester--new {
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
+}
+
+.semester__drop {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.board__hint {
+  margin: -0.5rem 0 1.25rem;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sun) 25%, var(--surface));
+  max-width: 75ch;
+}
+
+.balance__moves {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.balance__moves li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0.7rem;
+  border: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 8px;
+}
+
+.balance__after {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Grade simulator (#61) ---------- */
 
 .simulator {
